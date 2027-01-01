@@ -1,0 +1,15 @@
+namespace dream_probe
+
+@export("dream_add")
+pub fn add(a: u32, b: u32) -> u32 { a + b }
+
+extern service Host {
+    fn records_count() -> u32 = "sleepover_records_count"
+}
+
+@export("dream_action")
+pub fn action() -> u32 needs { Host } {
+    Host.records_count()
+}
+
+pub fn main() -> u8 { 0u8 }
