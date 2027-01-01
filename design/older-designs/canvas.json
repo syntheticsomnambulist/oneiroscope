@@ -1,0 +1,457 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "ApprovalCards.dc.html": {
+      "h": 900,
+      "page": "skins",
+      "title": "Approval cards",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "Balanced.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "explorations",
+      "title": "Balanced",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BrandHalfAsleep.dc.html": {
+      "h": 900,
+      "page": "branding",
+      "title": "Half asleep",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BrandLowRes.dc.html": {
+      "h": 900,
+      "page": "branding",
+      "title": "Low-res",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "BrandPatchwork.dc.html": {
+      "h": 900,
+      "page": "branding",
+      "title": "Patchwork",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "BrandSpinningPicture.dc.html": {
+      "h": 900,
+      "page": "branding",
+      "title": "Spinning picture",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BrowserPane.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "skins",
+      "title": "With the browser open",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "BubbleAtlas.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "explorations",
+      "title": "Surreal: Bubble atlas",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "CozyDozy.dc.html": {
+      "h": 560,
+      "page": "quilt",
+      "title": "Dozy",
+      "w": 640,
+      "x": 720,
+      "y": 4140
+    },
+    "CozyNod.dc.html": {
+      "h": 560,
+      "page": "quilt",
+      "title": "Nod",
+      "w": 640,
+      "x": 1440,
+      "y": 4140
+    },
+    "CozyOneiroscope.dc.html": {
+      "h": 560,
+      "page": "quilt",
+      "title": "Oneiroscope",
+      "w": 640,
+      "x": 0,
+      "y": 3460
+    },
+    "CozySleepover.dc.html": {
+      "h": 560,
+      "page": "quilt",
+      "title": "Sleepover",
+      "w": 640,
+      "x": 720,
+      "y": 3460
+    },
+    "CozySnug.dc.html": {
+      "h": 560,
+      "page": "quilt",
+      "title": "Snug",
+      "w": 640,
+      "x": 0,
+      "y": 4140
+    },
+    "CozyTucked.dc.html": {
+      "h": 560,
+      "page": "quilt",
+      "title": "Tucked",
+      "w": 640,
+      "x": 1440,
+      "y": 3460
+    },
+    "HauntedHomepage.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "explorations",
+      "title": "Surreal: Haunted homepage",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "Main.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "explorations",
+      "title": "Full surreal",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "NamePatchLetters.dc.html": {
+      "h": 480,
+      "page": "quilt",
+      "title": "Patch letters",
+      "w": 640,
+      "x": 720,
+      "y": 1900
+    },
+    "NamePuffy.dc.html": {
+      "h": 480,
+      "page": "quilt",
+      "title": "Puffy",
+      "w": 640,
+      "x": 720,
+      "y": 2500
+    },
+    "NameQuiet.dc.html": {
+      "h": 480,
+      "page": "quilt",
+      "title": "Quiet",
+      "w": 640,
+      "x": 1440,
+      "y": 2500
+    },
+    "NameSewnOn.dc.html": {
+      "h": 480,
+      "page": "quilt",
+      "title": "Sewn on",
+      "w": 640,
+      "x": 1440,
+      "y": 1900
+    },
+    "NameSleepyOs.dc.html": {
+      "h": 480,
+      "page": "quilt",
+      "title": "Sleepy Os",
+      "w": 640,
+      "x": 0,
+      "y": 1900
+    },
+    "NameUnderCovers.dc.html": {
+      "h": 480,
+      "page": "quilt",
+      "title": "Under the covers",
+      "w": 640,
+      "x": 0,
+      "y": 2500
+    },
+    "PatchMaker.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "skins",
+      "title": "Signature Stamp",
+      "w": 1440,
+      "x": 0,
+      "y": 2040
+    },
+    "QuiltDreamStar.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Dream star",
+      "w": 640,
+      "x": 1440,
+      "y": 0
+    },
+    "QuiltDrunkardsPath.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Drunkard’s path",
+      "w": 640,
+      "x": 2160,
+      "y": 0
+    },
+    "QuiltHexFlower.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Hex flower",
+      "w": 640,
+      "x": 1440,
+      "y": 840
+    },
+    "QuiltLogCabin.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Log cabin",
+      "w": 640,
+      "x": 720,
+      "y": 0
+    },
+    "QuiltNeedleAndThread.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Needle and thread",
+      "w": 640,
+      "x": 2160,
+      "y": 840
+    },
+    "QuiltNinePatch.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Nine-patch",
+      "w": 640,
+      "x": 0,
+      "y": 0
+    },
+    "QuiltPatchworkMoon.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Patchwork moon",
+      "w": 640,
+      "x": 720,
+      "y": 840
+    },
+    "QuiltTuckedIn.dc.html": {
+      "h": 720,
+      "page": "quilt",
+      "title": "Tucked in",
+      "w": 640,
+      "x": 0,
+      "y": 840
+    },
+    "Restrained.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "explorations",
+      "title": "Mostly restrained",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "SkinPlayground.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "skins",
+      "title": "Blanket playground: tileset",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "SleepoverBrand.dc.html": {
+      "h": 900,
+      "page": "sleepover",
+      "title": "Sleepover brand sheet",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "SleepoverSleepers.dc.html": {
+      "h": 900,
+      "page": "sleepover",
+      "title": "The Sleepers",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "StarterSeams.dc.html": {
+      "h": 996,
+      "is_interactive": true,
+      "page": "skins",
+      "title": "Earlier: seams without the grid",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "TheRoom.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "explorations",
+      "title": "Surreal: The Room",
+      "w": 1440,
+      "x": 3040,
+      "y": 1020
+    },
+    "TileMaker.dc.html": {
+      "x": 1520,
+      "y": 2040,
+      "w": 1440,
+      "h": 900,
+      "title": "Tile maker for decor",
+      "page": "skins",
+      "is_interactive": true
+    },
+    "SoundDream.dc.html": {
+      "x": 0,
+      "y": 3060,
+      "w": 1440,
+      "h": 900,
+      "page": "skins",
+      "title": "The Sound Dream",
+      "is_interactive": true
+    },
+    "PanelMaker.dc.html": {
+      "x": 1520,
+      "y": 3060,
+      "w": 1440,
+      "h": 900,
+      "page": "skins",
+      "title": "Panel Maker",
+      "is_interactive": true
+    },
+    "FirstLaunch.dc.html": {
+      "x": 0,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "title": "First launch",
+      "page": "skins",
+      "is_interactive": true
+    },
+    "DreamBox.dc.html": {
+      "x": 1520,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "page": "skins",
+      "title": "Dreams in the sewing box",
+      "is_interactive": true
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-31T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "sleepover",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "names-title",
+    "cozy-title"
+  ],
+  "notes": {
+    "cozy-title": {
+      "kind": "title1",
+      "maxW": 2080,
+      "page": "quilt",
+      "text": "Cozier names",
+      "w": 240,
+      "x": 0,
+      "y": 3220
+    },
+    "names-title": {
+      "kind": "title1",
+      "maxW": 2080,
+      "page": "quilt",
+      "text": "Name treatments",
+      "w": 240,
+      "x": 0,
+      "y": 1660
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Balanced.dc.html",
+    "Restrained.dc.html",
+    "BubbleAtlas.dc.html",
+    "HauntedHomepage.dc.html",
+    "TheRoom.dc.html",
+    "SkinPlayground.dc.html",
+    "BrandHalfAsleep.dc.html",
+    "BrandSpinningPicture.dc.html",
+    "BrandPatchwork.dc.html",
+    "BrandLowRes.dc.html",
+    "QuiltNinePatch.dc.html",
+    "QuiltLogCabin.dc.html",
+    "QuiltDreamStar.dc.html",
+    "QuiltDrunkardsPath.dc.html",
+    "QuiltTuckedIn.dc.html",
+    "QuiltPatchworkMoon.dc.html",
+    "QuiltHexFlower.dc.html",
+    "QuiltNeedleAndThread.dc.html",
+    "NameSleepyOs.dc.html",
+    "NamePatchLetters.dc.html",
+    "NameSewnOn.dc.html",
+    "NameUnderCovers.dc.html",
+    "NamePuffy.dc.html",
+    "NameQuiet.dc.html",
+    "CozyOneiroscope.dc.html",
+    "CozySleepover.dc.html",
+    "CozyTucked.dc.html",
+    "CozySnug.dc.html",
+    "CozyDozy.dc.html",
+    "CozyNod.dc.html",
+    "SleepoverBrand.dc.html",
+    "SleepoverSleepers.dc.html",
+    "StarterSeams.dc.html",
+    "BrowserPane.dc.html",
+    "ApprovalCards.dc.html",
+    "PatchMaker.dc.html",
+    "TileMaker.dc.html",
+    "SoundDream.dc.html",
+    "PanelMaker.dc.html",
+    "FirstLaunch.dc.html",
+    "DreamBox.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "explorations",
+      "name": "Look explorations"
+    },
+    {
+      "id": "skins",
+      "name": "Blanket playground"
+    },
+    {
+      "id": "branding",
+      "name": "Branding"
+    },
+    {
+      "id": "quilt",
+      "name": "Quilt logos"
+    },
+    {
+      "id": "sleepover",
+      "name": "Sleepover brand"
+    }
+  ],
+  "title": "Sleepover main workspace directions"
+}

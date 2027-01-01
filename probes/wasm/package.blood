@@ -1,9 +1,0 @@
-Package {
-    name: "dream_probe"
-    version: "0.1.0"
-    entry: "dream_probe.main"
-    ffi: Ffi {
-        symbols: ["dream_add", "dream_action", "sleepover_records_count"]
-        common: Link { ld_flags: ["--allow-undefined"] }
-    }
-}

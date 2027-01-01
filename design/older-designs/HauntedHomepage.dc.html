@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haunted homepage: main workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Bungee+Shade&amp;family=Comic+Neue:wght@400;700&amp;family=Courier+Prime:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 1440px; height: 900px; overflow: hidden; font-family: 'Comic Neue', 'Comic Sans MS', cursive; color: #0A0A12; background: #2330FF"><svg width="1440" height="900" viewBox="0 0 1440 900" aria-hidden="true" style="position: absolute; inset: 0"><defs>
+<pattern id="eyes" width="72" height="56" patternUnits="userSpaceOnUse"><rect width="72" height="56" fill="#2330FF"/><path d="M8 20Q24 2 40 20Q24 38 8 20Z" fill="#FFFFFF"/><circle cx="24" cy="20" r="7" fill="#0A0A12"/><path d="M44 46Q56 34 68 46" fill="none" stroke="#C2FF3D" stroke-width="3"/></pattern>
+<pattern id="lava" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#FF3DAA"/><path d="M0 15Q15 0 30 15T60 15M0 45Q15 30 30 45T60 45" fill="none" stroke="#FFD5EE" stroke-width="6"/></pattern>
+<pattern id="chk2" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#C2FF3D"/><path d="M0 0h16v16H0zM16 16h16v16H16z" fill="#0A0A12"/></pattern>
+<pattern id="cloud" width="110" height="70" patternUnits="userSpaceOnUse"><rect width="110" height="70" fill="#7FD0FF"/><path d="M14 40q0-14 14-12 6-16 22-6 16-4 16 12 10 2 6 12H18q-8-2-4-6z" fill="#FFFFFF"/></pattern></defs><rect width="1440" height="900" fill="url(#eyes)"/><rect width="1440" height="104" fill="url(#cloud)"/><rect y="98" width="1440" height="10" fill="#0A0A12"/><path d="M0 108h232l-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24 18 24-18 24V900H0z" fill="#FF8A1F"/><rect y="840" width="1440" height="60" fill="#0A0A12"/></svg>
+<div style="position: absolute; left: 20px; top: 10px; width: 560px; height: 84px; box-sizing: border-box; display: flex; align-items: center"><h1 style="margin: 0; font-family: 'Bungee Shade', Impact, sans-serif; font-weight: 400; font-size: 58px; line-height: 70px; color: #0A0A12">Somniscape</h1>
+</div>
+<svg width="1440" height="900" viewBox="0 0 1440 900" aria-hidden="true" style="position: absolute; inset: 0"><path d="M750 54L766 71L744 80L751 103L727 101L724 124L703 112L690 132L677 112L656 124L653 101L629 103L636 80L614 71L630 54L614 37L636 28L629 5L653 7L656 -16L677 -4L690 -24L703 -4L724 -16L727 7L751 5L744 28L766 37Z" fill="#C2FF3D" stroke="#0A0A12" stroke-width="4"/></svg>
+<div style="position: absolute; left: 634px; top: 40px; width: 112px; height: 48px; box-sizing: border-box; text-align: center; font-size: 15px; line-height: 17px; font-weight: 700; transform: rotate(-9deg)">You are:<br>Personal</div>
+<div style="position: absolute; left: 790px; top: 30px; width: 390px; height: 46px; box-sizing: border-box; "><div role="group" aria-label="Ride-along view" style="display: inline-flex; gap: 4px; padding: 4px; background: #0A0A12"><button type="button" onClick="{{ follow.go }}" aria-pressed="{{ follow.on }}" style="font: inherit; cursor: pointer; height: 38px; padding: 0 12px; font-size: 15px; font-weight: 700; border: 4px outset #D8D8E0; background: {{ follow.bg }}; color: {{ follow.fg }}">Follow</button>
+<button type="button" onClick="{{ always.go }}" aria-pressed="{{ always.on }}" style="font: inherit; cursor: pointer; height: 38px; padding: 0 12px; font-size: 15px; font-weight: 700; border: 4px outset #D8D8E0; background: {{ always.bg }}; color: {{ always.fg }}">Always follow</button>
+<button type="button" onClick="{{ pipMode.go }}" aria-pressed="{{ pipMode.on }}" style="font: inherit; cursor: pointer; height: 38px; padding: 0 12px; font-size: 15px; font-weight: 700; border: 4px outset #D8D8E0; background: {{ pipMode.bg }}; color: {{ pipMode.fg }}">Picture-in-picture</button>
+</div>
+</div>
+<div style="position: absolute; left: 1202px; top: 32px; width: 220px; height: 44px; box-sizing: border-box; background: #0A0A12; color: #C2FF3D; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 14px; line-height: 44px; text-align: center; border: 4px ridge #C2FF3D; line-height: 36px">Codex capacity: ????</div>
+<div style="position: absolute; left: 12px; top: 120px; width: 196px; height: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px"><div style="font-family: 'Bungee', Impact, sans-serif; font-size: 20px; line-height: 24px; color: #0A0A12">My agents</div>
+<button type="button"  style="font: inherit; cursor: pointer; width: 192px; display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left; background: #C2FF3D; color: #0A0A12; border: 5px ridge #C2FF3D; transform: rotate(-2deg)"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path d="M24 4C36 10 43 20 42 30C41 40 33 45 24 45C15 45 7 40 6 30C5 20 12 10 24 4Z" fill="#E0331A"/><circle cx="18" cy="30" r="2.4" fill="#0A0A12"/><circle cx="30" cy="30" r="2.4" fill="#0A0A12"/><path d="M21.0 34.5q3 3 6 0" fill="none" stroke="#0A0A12" stroke-width="1.8" stroke-linecap="round"/></svg><span style="display: flex; flex-direction: column; line-height: 17px; font-size: 14px"><span style="font-family: 'Bungee', Impact, sans-serif; font-size: 17px; line-height: 20px">Pip</span><span>Message board spec</span><span style="font-weight: 700; text-decoration: underline">{{ pipStatus }}</span></span></button>
+<button type="button"  style="font: inherit; cursor: pointer; width: 192px; display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left; background: #FFFFFF; color: #0A0A12; border: 5px ridge #FFFFFF; transform: rotate(1.5deg)"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path d="M24 12C38 12 46 20 46 30C46 40 37 43 24 43C11 43 2 40 2 30C2 20 10 12 24 12Z" fill="#FF9BCB"/><circle cx="16" cy="28" r="2.4" fill="#0A0A12"/><circle cx="32" cy="28" r="2.4" fill="#0A0A12"/><path d="M21.0 32.5q3 3 6 0" fill="none" stroke="#0A0A12" stroke-width="1.8" stroke-linecap="round"/></svg><span style="display: flex; flex-direction: column; line-height: 17px; font-size: 14px"><span style="font-family: 'Bungee', Impact, sans-serif; font-size: 17px; line-height: 20px">Mochi</span><span>Profile switcher</span><span style="font-weight: 700; text-decoration: underline">Running tests</span></span></button>
+<button type="button"  style="font: inherit; cursor: pointer; width: 192px; display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left; background: #FFD5EE; color: #0A0A12; border: 5px ridge #FFD5EE; transform: rotate(-1deg)"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path d="M30 4C18 8 16 24 24 31C30 36 38 36 44 32C40 42 31 46 23 45C11 44 4 35 4 24C4 12 15 3 30 4Z" fill="#2330FF"/><circle cx="11" cy="30" r="2.4" fill="#FFFFFF"/><circle cx="20" cy="30" r="2.4" fill="#FFFFFF"/><path d="M12.5 34.5q3 3 6 0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg><span style="display: flex; flex-direction: column; line-height: 17px; font-size: 14px"><span style="font-family: 'Bungee', Impact, sans-serif; font-size: 17px; line-height: 20px">Nim</span><span>Design Dream package</span><span style="font-weight: 700; text-decoration: underline">Idle</span></span></button>
+</div>
+<div style="position: absolute; left: 12px; top: 462px; width: 192px; height: 364px; box-sizing: border-box; background: #FFFFFF; border: 6px ridge #2330FF; padding: 8px 4px; transform: rotate(1deg); color: #0A0A12"><div style="font-family: 'Bungee', Impact, sans-serif; font-size: 20px; padding: 0 8px 6px; color: #2330FF">Files</div>
+<div style="display: flex; flex-direction: column"><button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 8px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2 4l4 4 4-4" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">docs</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 24px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2.5 1h5l2 2v8h-7z" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">board.md</span><span style="font-size: 12px; color: #4A4A5C">Pip</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 24px; color: #0A0A12; background: #C2FF3D"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2.5 1h5l2 2v8h-7z" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">sidebar.md</span><span style="font-size: 12px; color: #4A4A5C">Unsaved</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 24px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2.5 1h5l2 2v8h-7z" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">profiles.md</span><span style="font-size: 12px; color: #4A4A5C">Mochi</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 8px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2 4l4 4 4-4" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">dreams</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 24px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2.5 1h5l2 2v8h-7z" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">design.dream.json</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 8px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2 4l4 4 4-4" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">src</span></button>
+<button type="button"  style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: 0; text-align: left; font-size: 13px; padding: 0 8px 0 24px; color: #0A0A12; background: transparent"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex: none"><path d="M2.5 1h5l2 2v8h-7z" fill="none" stroke="#4A4A5C" stroke-width="1.3"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">host.blood</span></button>
+</div>
+</div>
+<sc-if value="{{ always.on }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 236px; top: 128px; width: 640px; height: 350px; box-sizing: border-box; transform: rotate(-0.8deg)"><svg width="640" height="350" viewBox="0 0 640 350" aria-hidden="true" style="position: absolute; inset: 0"><rect x="2" y="2" width="636" height="346" fill="url(#chk2)" stroke="#0A0A12" stroke-width="4"/></svg>
+<div style="position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; background: #FFFFFF; color: #0A0A12; border: 4px inset #C8C8D8; overflow: hidden; padding-top: 22px; box-sizing: border-box"><sc-if value="{{ pinned }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #C2FF3D; font-weight: 700; font-size: 15px"><span>Pinned while you edit. Pip moved on to board.md.</span><button type="button" onClick="{{ resume }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FF3DAA; color: #0A0A12; border: 4px outset #FF3DAA; flex: none">Resume following</button>
+</div>
+</sc-if>
+<div style="padding: 10px"><div style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 15px; line-height: 24px"><div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">1</span><span style="color: #2330FF; font-weight: 600"># Sidebar</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">2</span><span style="color: #0A0A12; font-weight: 400"></span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">3</span><span style="color: #0A0A12; font-weight: 400">Every task gets its own agent and its own chat.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">4</span><span style="color: #0A0A12; font-weight: 400">Group chats by role, then by what needs you.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">5</span><span style="color: #0A0A12; font-weight: 400"></span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">6</span><span style="color: #2330FF; font-weight: 600">## Order</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">7</span><span style="color: #0A0A12; font-weight: 400"></span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">8</span><span style="color: #0A0A12; font-weight: 400">- Waiting and unread chats sort first.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">9</span><span style="color: #0A0A12; font-weight: 400">- Idle agents stay visible, but dimmed.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">10</span><span style="color: #0A0A12; font-weight: 400">- Dragging a chat out opens it in its own pane.<span aria-hidden="true" style="display: inline-block; width: 2px; height: 16px; background: #FF3DAA; vertical-align: -3px; margin-left: 2px"></span></span></div>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 40px; top: 2px; padding: 4px 14px; background: #FF3DAA; color: #0A0A12; border: 4px solid #0A0A12; font-family: 'Bungee', Impact, sans-serif; font-size: 18px; line-height: 24px; transform: rotate(1.6deg)">sidebar.md (under construction)</div>
+</div>
+<div style="position: absolute; left: 262px; top: 472px; width: 630px; height: 350px; box-sizing: border-box; transform: rotate(1deg)"><svg width="630" height="350" viewBox="0 0 630 350" aria-hidden="true" style="position: absolute; inset: 0"><rect x="2" y="2" width="626" height="346" fill="url(#lava)" stroke="#0A0A12" stroke-width="4"/></svg>
+<div style="position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; background: #0A0A12; color: #0A0A12; border: 4px inset #C8C8D8; overflow: hidden; padding-top: 22px; box-sizing: border-box"><sc-if value="{{ resumedView }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #C2FF3D; color: #0A0A12; font-weight: 700; font-size: 15px"><span>Your sidebar.md draft is safe.</span><button type="button" onClick="{{ backToDraft }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FF3DAA; color: #0A0A12; border: 4px outset #FF3DAA; flex: none">Back to my draft</button>
+</div>
+</sc-if>
+<div style="padding: 10px 0"><div style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 15px; line-height: 24px"><div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span># Message board</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span></span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span>## Wake rules</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #FFB0B0; color: #5A0000"><span style="width: 12px; flex: none">&minus;</span><span>Every message wakes every agent.</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #C2FF3D; color: #0A0A12"><span style="width: 12px; flex: none">+</span><span>Each channel sets who it can wake.</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #C2FF3D; color: #0A0A12"><span style="width: 12px; flex: none">+</span><span>Idle agents sleep until a rule names them.</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span></span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span>## Notifications</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #C2FF3D; color: #0A0A12"><span style="width: 12px; flex: none">+</span><span>Set these by channel, role, or agent.</span></div>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 40px; top: 2px; padding: 4px 14px; background: #C2FF3D; color: #0A0A12; border: 4px solid #0A0A12; font-family: 'Bungee', Impact, sans-serif; font-size: 18px; line-height: 24px; transform: rotate(-2deg)">board.md ~ now showing: Pip</div>
+</div>
+</sc-if>
+<sc-if value="{{ editBig }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 236px; top: 128px; width: 640px; height: 690px; box-sizing: border-box; transform: rotate(-0.8deg)"><svg width="640" height="690" viewBox="0 0 640 690" aria-hidden="true" style="position: absolute; inset: 0"><rect x="2" y="2" width="636" height="686" fill="url(#chk2)" stroke="#0A0A12" stroke-width="4"/></svg>
+<div style="position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; background: #FFFFFF; color: #0A0A12; border: 4px inset #C8C8D8; overflow: hidden; padding-top: 22px; box-sizing: border-box"><sc-if value="{{ pinned }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #C2FF3D; font-weight: 700; font-size: 15px"><span>Pinned while you edit. Pip moved on to board.md.</span><button type="button" onClick="{{ resume }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FF3DAA; color: #0A0A12; border: 4px outset #FF3DAA; flex: none">Resume following</button>
+</div>
+</sc-if>
+<div style="padding: 10px"><div style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 15px; line-height: 24px"><div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">1</span><span style="color: #2330FF; font-weight: 600"># Sidebar</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">2</span><span style="color: #0A0A12; font-weight: 400"></span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">3</span><span style="color: #0A0A12; font-weight: 400">Every task gets its own agent and its own chat.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">4</span><span style="color: #0A0A12; font-weight: 400">Group chats by role, then by what needs you.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">5</span><span style="color: #0A0A12; font-weight: 400"></span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">6</span><span style="color: #2330FF; font-weight: 600">## Order</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">7</span><span style="color: #0A0A12; font-weight: 400"></span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">8</span><span style="color: #0A0A12; font-weight: 400">- Waiting and unread chats sort first.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">9</span><span style="color: #0A0A12; font-weight: 400">- Idle agents stay visible, but dimmed.</span></div>
+<div style="display: flex; gap: 14px; min-height: 24px"><span style="width: 18px; flex: none; text-align: right; color: #5A5A70">10</span><span style="color: #0A0A12; font-weight: 400">- Dragging a chat out opens it in its own pane.<span aria-hidden="true" style="display: inline-block; width: 2px; height: 16px; background: #FF3DAA; vertical-align: -3px; margin-left: 2px"></span></span></div>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 40px; top: 2px; padding: 4px 14px; background: #FF3DAA; color: #0A0A12; border: 4px solid #0A0A12; font-family: 'Bungee', Impact, sans-serif; font-size: 18px; line-height: 24px; transform: rotate(1.6deg)">sidebar.md (under construction)</div>
+</div>
+</sc-if>
+<sc-if value="{{ rideBig }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 240px; top: 130px; width: 640px; height: 690px; box-sizing: border-box; transform: rotate(1deg)"><svg width="640" height="690" viewBox="0 0 640 690" aria-hidden="true" style="position: absolute; inset: 0"><rect x="2" y="2" width="636" height="686" fill="url(#lava)" stroke="#0A0A12" stroke-width="4"/></svg>
+<div style="position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; background: #0A0A12; color: #0A0A12; border: 4px inset #C8C8D8; overflow: hidden; padding-top: 22px; box-sizing: border-box"><sc-if value="{{ resumedView }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #C2FF3D; color: #0A0A12; font-weight: 700; font-size: 15px"><span>Your sidebar.md draft is safe.</span><button type="button" onClick="{{ backToDraft }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FF3DAA; color: #0A0A12; border: 4px outset #FF3DAA; flex: none">Back to my draft</button>
+</div>
+</sc-if>
+<div style="padding: 10px 0"><div style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 15px; line-height: 24px"><div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span># Message board</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span></span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span>## Wake rules</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #FFB0B0; color: #5A0000"><span style="width: 12px; flex: none">&minus;</span><span>Every message wakes every agent.</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #C2FF3D; color: #0A0A12"><span style="width: 12px; flex: none">+</span><span>Each channel sets who it can wake.</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #C2FF3D; color: #0A0A12"><span style="width: 12px; flex: none">+</span><span>Idle agents sleep until a rule names them.</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span></span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: transparent; color: #FFFFFF"><span style="width: 12px; flex: none"></span><span>## Notifications</span></div>
+<div style="display: flex; gap: 12px; min-height: 24px; padding: 0 14px; background: #C2FF3D; color: #0A0A12"><span style="width: 12px; flex: none">+</span><span>Set these by channel, role, or agent.</span></div>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 40px; top: 2px; padding: 4px 14px; background: #C2FF3D; color: #0A0A12; border: 4px solid #0A0A12; font-family: 'Bungee', Impact, sans-serif; font-size: 18px; line-height: 24px; transform: rotate(-2deg)">board.md ~ now showing: Pip</div>
+</div>
+</sc-if>
+<sc-if value="{{ showPip }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 560px; top: 540px; width: 320px; height: 250px; box-sizing: border-box; transform: rotate(-3deg)"><svg width="320" height="250" viewBox="0 0 320 250" aria-hidden="true" style="position: absolute; inset: 0"><path d="M10 40L60 8L140 22L210 4L300 30L314 120L300 220L200 244L110 230L24 240L4 140Z" fill="#C2FF3D" stroke="#0A0A12" stroke-width="5"/></svg>
+<div style="position: absolute; left: 36px; top: 42px; width: 248px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center"><span style="font-family: 'Bungee', Impact, sans-serif; font-size: 20px">{{ pipFile }}</span><span style="font-size: 15px; font-weight: 700">{{ pipWho }}</span><span style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 15px; line-height: 20px">{{ pipLine }}</span><div style="display: flex; gap: 8px"><button type="button" onClick="{{ expand }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FF3DAA; color: #0A0A12; border: 4px outset #FF3DAA">Expand</button>
+<button type="button" onClick="{{ swap }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FFFFFF; color: #0A0A12; border: 4px outset #FFFFFF">Swap</button>
+</div>
+</div>
+</div>
+</sc-if>
+<div style="position: absolute; left: 908px; top: 124px; width: 514px; height: 704px; box-sizing: border-box; background: #FFC4E4; border: 10px ridge #FF3DAA; display: flex; flex-direction: column; color: #0A0A12"><div style="flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px; background: #0A0A12; color: #C2FF3D; font-family: 'Bungee', Impact, sans-serif; font-size: 24px"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path d="M24 4C36 10 43 20 42 30C41 40 33 45 24 45C15 45 7 40 6 30C5 20 12 10 24 4Z" fill="#FF6A3D"/><circle cx="18" cy="30" r="2.4" fill="#0A0A12"/><circle cx="30" cy="30" r="2.4" fill="#0A0A12"/><path d="M21.0 34.5q3 3 6 0" fill="none" stroke="#0A0A12" stroke-width="1.8" stroke-linecap="round"/></svg><span>Pip’s guestbook</span><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path d="M24 4C36 10 43 20 42 30C41 40 33 45 24 45C15 45 7 40 6 30C5 20 12 10 24 4Z" fill="#FF6A3D"/><circle cx="18" cy="30" r="2.4" fill="#0A0A12"/><circle cx="30" cy="30" r="2.4" fill="#0A0A12"/><path d="M21.0 34.5q3 3 6 0" fill="none" stroke="#0A0A12" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px"><div style="max-width: 97%; box-sizing: border-box; padding: 7px 12px; font-size: 15px; line-height: 20px; font-weight: 700; align-self: flex-end; background: #7FD0FF; border: 5px ridge #7FD0FF; transform: rotate(1.2deg)">Take the message board spec. I’m staying in the sidebar doc.</div>
+<div style="max-width: 97%; box-sizing: border-box; padding: 7px 12px; font-size: 15px; line-height: 20px; font-weight: 700; align-self: flex-start; background: #C2FF3D; border: 5px ridge #C2FF3D; transform: rotate(-1deg)">On it. Each channel will decide who it can wake, then I’ll add notification settings by role.</div>
+<div style="padding: 6px 14px; font-size: 15px; line-height: 20px; background: #FFFFFF; border: 4px double #2330FF"><div style="font-weight: 600; margin-bottom: 4px">Plan</div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; gap: 8px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M2 7.5l3.2 3L12 3.5" fill="none" stroke="#2330FF" stroke-width="2"/></svg><span>Read sidebar.md for shared terms</span></div>
+<div style="display: flex; gap: 8px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="7" cy="7" r="4.5" fill="#2330FF" stroke="#2330FF" stroke-width="1.6"/></svg><span>Rewrite wake rules in board.md</span></div>
+<div style="display: flex; gap: 8px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="7" cy="7" r="4.5" fill="none" stroke="#2330FF" stroke-width="1.6"/></svg><span>Check links across the spec</span></div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #4A1236"><span>Edited board.md</span><span style="font-family: 'Courier Prime', 'Courier New', monospace">+3 &minus;1</span></div>
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px 20px 18px; font-size: 16px; line-height: 20px; background: #FF8A1F; clip-path: polygon(0% 10px, 5% 0px, 10% 10px, 15% 0px, 20% 10px, 25% 0px, 30% 10px, 35% 0px, 40% 10px, 45% 0px, 50% 10px, 55% 0px, 60% 10px, 65% 0px, 70% 10px, 75% 0px, 80% 10px, 85% 0px, 90% 10px, 95% 0px, 100% 10px, 100% calc(100% - 10px), 95% 100%, 90% calc(100% - 10px), 85% 100%, 80% calc(100% - 10px), 75% 100%, 70% calc(100% - 10px), 65% 100%, 60% calc(100% - 10px), 55% 100%, 50% calc(100% - 10px), 45% 100%, 40% calc(100% - 10px), 35% 100%, 30% calc(100% - 10px), 25% 100%, 20% calc(100% - 10px), 15% 100%, 10% calc(100% - 10px), 5% 100%, 0% calc(100% - 10px))"><div style="font-weight: 600">Pip wants to commit to its worktree</div>
+<div style="font-size: 13px; margin: 2px 0 10px">The Implement role asks before Git commits.</div>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{ allow }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #C2FF3D; color: #0A0A12; border: 4px outset #C2FF3D">Allow once</button>
+<button type="button" onClick="{{ deny }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FFFFFF; color: #0A0A12; border: 4px outset #FFFFFF">Deny</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 13px; color: #4A1236">{{ answer }}</div>
+</sc-if>
+<sc-for list="{{ sent }}" as="m" hint-placeholder-count="0">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="max-width: 97%; box-sizing: border-box; padding: 7px 12px; font-size: 15px; line-height: 20px; font-weight: 700; align-self: flex-end; background: #7FD0FF; border: 5px ridge #7FD0FF; transform: rotate(1.2deg)">{{ m.text }}</div>
+<div style="font-size: 12px; text-align: right; color: #4A1236">{{ m.tag }}</div>
+</div>
+</sc-for>
+<sc-if value="{{ halted }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 13px; color: #4A1236">Pip stopped and is waiting for your instructions.</div>
+</sc-if>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 16px 12px; background: #FFE95C; border-top: 6px ridge #FF3DAA"><label for="msg" style="font-size: 13px; font-weight: 600">Message Pip</label>
+<textarea id="msg" rows="2" value="{{ draft }}" onChange="{{ type }}" onKeyDown="{{ key }}" placeholder="Enter steers Pip right away" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 16px; line-height: 21px; font-weight: 700; resize: none; padding: 8px 10px; background: #FFFFFF; color: #0A0A12; border: 4px inset #C8C8D8"></textarea>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{ steer }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #C2FF3D; color: #0A0A12; border: 4px outset #C2FF3D">Steer</button>
+<button type="button" onClick="{{ queue }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #FFFFFF; color: #0A0A12; border: 4px outset #FFFFFF">Queue</button>
+<button type="button" onClick="{{ interrupt }}"  style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; font-size: 15px; font-weight: 700; background: #C4002B; color: #FFFFFF; border: 4px outset #C4002B; margin-left: auto">Interrupt</button>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0px; top: 840px; width: 1440px; height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; color: #FFFFFF; font-size: 16px; font-weight: 700"><span style="font-family: 'Bungee', Impact, sans-serif; color: #FF3DAA; font-size: 18px; margin-right: 6px">Dream ring</span><button type="button" aria-pressed="true" style="font: inherit; cursor: pointer; height: 42px; padding: 0 14px; font-family: 'Bungee', Impact, sans-serif; font-size: 15px; background: #C2FF3D; color: #0A0A12; border: 4px outset #C2FF3D">Implement</button>
+<button type="button"  style="font: inherit; cursor: pointer; height: 42px; padding: 0 14px; font-family: 'Bungee', Impact, sans-serif; font-size: 15px; background: #7FD0FF; color: #0A0A12; border: 4px outset #7FD0FF">Design</button>
+<button type="button"  style="font: inherit; cursor: pointer; height: 42px; padding: 0 14px; font-family: 'Bungee', Impact, sans-serif; font-size: 15px; background: #FF8A1F; color: #0A0A12; border: 4px outset #FF8A1F">Panel Maker</button>
+<button type="button"  style="font: inherit; cursor: pointer; height: 42px; padding: 0 14px; font-family: 'Bungee', Impact, sans-serif; font-size: 15px; background: #FFFFFF; color: #0A0A12; border: 4px outset #FFFFFF">New Dream</button>
+<span style="margin-left: auto; color: #FFE95C; white-space: nowrap">Board / handoffs &nbsp; Mochi: profile records stay separate after restart</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'always', resumed: false, swapped: false, approval: 'open', halted: false, draft: '', sent: [] };
+  }
+  renderVals() {
+    const s = this.state, on = ["#FF3DAA", "#0A0A12"], off = ["#F2F2F7", "#0A0A12"];
+    const set = (v) => () => this.setState(v);
+    const post = (tag) => {
+      const text = this.state.draft.trim();
+      if (!text) return;
+      this.setState({ draft: '', halted: false, sent: [...this.state.sent, { text, tag }] });
+    };
+    const pip = s.mode === 'pip', follow = s.mode === 'follow';
+    const showEditor = s.mode === 'always' || (follow && !s.resumed) || (pip && !s.swapped);
+    const showRide = s.mode === 'always' || (follow && s.resumed) || (pip && s.swapped);
+    const pick = (m) => ({ bg: s.mode === m ? on[0] : off[0], fg: s.mode === m ? on[1] : off[1], on: s.mode === m, go: set({ mode: m, resumed: false, swapped: false }) });
+    return {
+      follow: pick('follow'), always: pick('always'), pipMode: pick('pip'),
+      showEditor, showRide, rideBig: showRide && s.mode !== 'always', editBig: showEditor && s.mode !== 'always', showPip: pip, pinned: follow && !s.resumed, resumedView: follow && s.resumed,
+      resume: set({ resumed: true }), backToDraft: set({ resumed: false }),
+      expand: set({ mode: 'always', swapped: false }), swap: () => this.setState({ swapped: !this.state.swapped }),
+      pipFile: s.swapped ? 'sidebar.md' : 'board.md', pipWho: s.swapped ? 'Your draft' : 'Pip is editing',
+      pipLine: s.swapped ? 'Waiting and unread chats sort first.' : '+ Each channel sets who it can wake.',
+      paneH: s.mode === 'always' ? '50%' : '100%',
+      asking: s.approval === 'open', answered: s.approval !== 'open',
+      answer: s.approval === 'yes' ? 'You allowed this commit once.' : 'You denied this commit. Pip will ask what to do instead.',
+      allow: set({ approval: 'yes' }), deny: set({ approval: 'no' }),
+      pipStatus: s.halted ? 'Stopped' : s.approval === 'open' ? 'Needs your OK' : 'Working',
+      halted: s.halted, interrupt: set({ halted: true }),
+      draft: s.draft, type: (ev) => this.setState({ draft: ev.target.value }),
+      key: (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); post('Steering Pip now'); } },
+      steer: () => post('Steering Pip now'), queue: () => post('Queued for after this step'),
+      sent: s.sent
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sleepover on desktop</title>
+<meta name="claude:search" content="A clickable desktop prototype of Sleepover, a patchwork-quilt workspace for AI agents called Sleepers. Dreams are panels with an icon that sit in the bottom bar, sit on a quilt as tiles, or open inside each other. Pull edges to resize panels, chat and steer, and set permissions for a Dream or a single tile. Plum, indigo and marigold, with Night and Full brightness.">
+<meta name="viewport" content="width=1280, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grandstander:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--plum:#292039;--peri:#A9BDF2;--cream:#FFF4DC;--mari:#E8B25A;--rose:#E9A6B7;--euc:#81A5A5;--indigo:#5859A6;--lilac:#B9A5E0;
+--ground:#38366F;--pane:#292039;--pane2:#211930;--head:#5859A6;--head2:#4B4C97;--text:#FFF4DC;--muted:#BDB3CF;--headmuted:#E6DFF2;--heading:#A9BDF2;--hover:#3B3157;--well:#1F182C;--accent:#A9BDF2;--add:#27454A;--addt:#C4E6DE;--cut:#57294A;--cutt:#FFD0DB;--stop:#FFABC0;--field:#867B9E;--cloth:#443F80;--ring:#FFF4DC;--strip:#7F82CC;--sq:#DCE4FB;
+--top:68px;--seam:14px;--bar:46px}
+:root[data-light=full]{color-scheme:light;
+--ground:#A9BDF2;--pane:#FFFBF2;--pane2:#F7EEDC;--head:#F3E3C3;--head2:#E9D5AE;--text:#292039;--muted:#645B78;--headmuted:#5E5572;--heading:#494A96;--hover:#E1E8FC;--well:#F4ECDA;--accent:#4A4B98;--add:#D5E7E3;--addt:#1C4A45;--cut:#FBDCE3;--cutt:#7C2140;--stop:#A12A4B;--field:#8A819E;--cloth:#C4D1F7;--ring:#494A96;--strip:#FFFFFF;--sq:#E9A6B7}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--ground);color:var(--text);font:400 15px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,textarea,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}
+button{cursor:pointer;text-align:left;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mari);outline-offset:-3px}
+h1,h2,h3,.g{font-family:Grandstander,Figtree,sans-serif;font-weight:800;line-height:1.15}
+#phone{position:relative;height:100%;width:100%;overflow:hidden;background:var(--ground);display:flex;flex-direction:column;isolation:isolate}
+@media (min-width:600px){body{display:grid;place-items:center;background:var(--cloth)}#phone{width:412px;height:min(892px,100%);box-shadow:0 20px 60px #1f182c88}}
+
+/* top row */
+.top{flex:none;height:var(--top);display:flex;background:var(--ground);padding-right:var(--top)}
+.top .ico{width:var(--top);height:var(--top);display:block;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover;transform:scale(1.16)}
+.word{flex:1;display:flex;align-items:center;padding-left:12px;font-size:33px;letter-spacing:-.5px}
+.word b{display:grid;place-items:center;background:var(--mari);color:var(--plum);width:36px;height:40px;transform:rotate(-4deg);margin-right:2px;padding-top:5px;position:relative;font-size:30px}
+.word b::after{content:"";position:absolute;inset:3px;border:1.5px dashed var(--plum)}
+.word span{padding-top:6px}
+#corner{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:absolute;z-index:60;top:0;right:0;width:var(--top);height:var(--top);background:var(--euc);display:grid;place-items:center}
+#corner img{width:58px;height:58px}
+#corner.drop,#corner[aria-expanded=true]{background:var(--mari)}
+#badge{position:absolute;left:0;bottom:0;min-width:24px;height:24px;background:var(--mari);color:var(--plum);font-weight:700;font-size:14px;display:grid;place-items:center}
+#corner[aria-expanded=true] #badge{background:var(--plum);color:var(--cream)}
+#badge[hidden]{display:none}
+
+/* pages */
+#pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;border-top:var(--seam) solid var(--strip);border-bottom:var(--seam) solid var(--strip);min-height:0;overflow-y:auto;scrollbar-width:none}
+.quilt{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));position:relative;height:100%;min-height:434px}
+.vseam{flex:none;width:var(--seam);background:var(--strip);position:relative}
+.vseam::before,.vseam::after{content:"";position:absolute;left:0;width:14px;height:14px;background:var(--sq);top:0}
+.vseam::after{top:auto;bottom:0}
+#nav{flex:none;height:var(--bar);position:relative;z-index:45;background:var(--ground)}
+#nav .quilt{min-height:0;height:100%}
+#nav .tile{--i:var(--text);--o:var(--ground);background:none;color:var(--text)}
+#nav .tile .g{font:600 13.5px/1.2 Figtree,system-ui,sans-serif;max-width:none}
+#nav .tile.app.slim{gap:4px}#nav .tile.app.slim .g{font-size:min(13.5px,3.4vw);letter-spacing:-.2px;max-width:none}#nav .tile.app.slim svg{width:21px!important}.desk #nav .tile.app.slim{gap:8px}.desk #nav .tile.app.slim svg{width:25px!important}.desk #nav .tile .g{letter-spacing:0;font:800 16px/1 Grandstander,Figtree,sans-serif!important;padding-top:4px}
+#nav .tile[aria-current],#nav .tile.drop{background:var(--c);color:var(--plum);--i:#292039;--o:#FFF4DC}
+#nav .tile[aria-current]::after,#nav .tile.drop::after{content:"";position:absolute;inset:3px;border:2px dashed var(--plum);pointer-events:none}
+#nav .tile.idle{opacity:.45}
+#nav .grip i:nth-child(1),#nav .grip i:nth-child(2){display:none}
+.spot{border:3px dashed var(--mari);z-index:3;pointer-events:none}
+.tree button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;font-size:16.5px;padding-right:16px;--i:var(--text);--o:var(--pane)}.tree button:nth-child(even){background:var(--pane2)}
+.tree svg{width:28px;flex:none}.tree span{flex:1}.tree small{color:var(--muted);font-size:14px}.tree.sm button{min-height:0;height:34px;font-size:14.5px}.tree.sm svg{width:20px}
+#ghost{position:absolute;z-index:70;width:76px;height:76px;margin:-52px 0 0 -38px;pointer-events:none;box-shadow:0 10px 26px #0007}
+
+/* tiles */
+.tile{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--pane);position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.tile.alt{background:var(--pane2)}
+.tile>header{flex:none;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--head);white-space:nowrap}
+.tile.alt>header{background:var(--head2)}
+.tile>header h2{font-size:17px;padding-top:3px;overflow:hidden;text-overflow:ellipsis}
+.tile>header img{width:28px}
+.tile.held{filter:brightness(1.15)}
+.body{flex:1;min-height:0;overflow:hidden}
+.c-rose>header{background:var(--rose)!important;color:var(--plum)}
+.c-lilac>header{background:var(--lilac)!important;color:var(--plum)}
+.rib{font:600 12.5px/22px Figtree,sans-serif;background:var(--plum);color:var(--cream);padding:0 16px 0 8px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%);white-space:nowrap}
+.rib.m{background:var(--mari);color:var(--plum)}.rib.p{background:var(--peri);color:var(--plum)}
+.app{align-items:center;justify-content:center;gap:5px;color:var(--plum)}
+.app svg{width:44%;max-width:48px;aspect-ratio:1}
+.app .g{font-size:14px;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app em{position:absolute;top:0;right:0;font:700 13px/22px Figtree;background:var(--plum);color:var(--cream);min-width:22px;text-align:center}
+@media (max-height:720px){.sl p{display:none}.quilting .quilt{min-height:0}}/* decor */.deco{cursor:default}.deco img{width:100%;height:100%;object-fit:cover;display:block}
+
+
+.sl{height:100%;display:flex;flex-direction:column}
+.sl button{background:var(--pane);flex:1;min-height:0;display:flex;align-items:center;gap:12px;padding:0 12px;width:100%;position:relative}
+.sl button+button{background:var(--pane2)}.sl button:nth-child(3){background:var(--pane)}
+.sl img{width:54px;flex:none}
+.sl div{min-width:0;flex:1}.sl b{display:block;font-size:16px;line-height:1.25}
+.sl .st{font-size:14px;color:var(--muted);line-height:1.3}.sl .on{color:var(--accent);font-weight:600}
+.sl p{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.sl .need{background:var(--mari)!important;color:var(--plum)}
+.sl .need .st,.sl .need p{color:var(--plum)}
+.sl .need::after{content:"";position:absolute;inset:4px;border:2px dashed var(--plum);pointer-events:none}
+.sl.small img{width:38px}.sl.small p{display:none}.sl.small button{gap:8px;padding:0 8px}.sl.small b{font-size:15px}.sl.small .st{font-size:13px}
+
+.live{height:100%;margin:0;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative}
+.live::after,.stitch::after{content:"";position:absolute;inset:5px;border:2px dashed var(--rose);pointer-events:none}
+.live .where{font-size:13px;color:var(--muted);padding:0 6px}
+.ln{display:flex;gap:10px;padding:7px 10px;font-size:15px;line-height:1.4}
+.ln i{font-style:normal;font-weight:700;width:10px;flex:none}
+.ln.add{background:var(--add);color:var(--addt)}.ln.cut{background:var(--cut);color:var(--cutt)}.ln.cut span{text-decoration:line-through}
+.caret{display:inline-block;width:3px;height:1.05em;background:var(--rose);vertical-align:-.15em;margin-left:1px}
+.live.many{justify-content:flex-end;overflow:hidden;gap:3px}
+
+.list{padding:6px 0}.list div{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;font-size:14.5px;white-space:nowrap}
+.list span{overflow:hidden;text-overflow:ellipsis}.list small{color:var(--muted);font-size:13px}.list small.new{color:var(--accent);font-weight:700}
+.act{padding:8px 12px;display:grid;gap:7px}.act div{display:flex;gap:10px;align-items:center;font-size:14.5px;line-height:1.3}.act img{width:28px;flex:none}
+.pad{padding:12px 14px}.notec{background:#F1EAFB;color:var(--plum);height:100%;padding:10px 12px;font-size:14.5px;line-height:1.4}
+.meter{height:14px;background:var(--well);margin:8px 0}.meter i{display:block;height:100%;background:var(--lilac)}
+.swatch{display:grid;grid-template-columns:1fr 1fr 1fr;height:100%}
+.canvas{height:100%;position:relative;background:var(--cloth)}
+.canvas>*{position:absolute}
+
+/* doc */
+.doc h1{font-size:30px;padding:6px 0 10px;border-bottom:2px dashed var(--mari);margin-bottom:14px}
+.doc h3{font-size:20px;color:var(--heading);margin:18px 0 8px}
+.doc p,.doc li{font-size:16.5px;line-height:1.5}
+.doc ul{list-style:none;padding:0}.doc li{display:flex;gap:10px;padding:3px 0}.doc li::before{content:"";flex:none;width:8px;height:8px;background:var(--mari);transform:rotate(45deg);margin-top:9px}
+.mini h1{font-size:22px;padding:0 0 6px;margin-bottom:8px}.mini h3{font-size:17px;margin:10px 0 4px}.mini p,.mini li{font-size:14.5px}.mini li::before{margin-top:7px}
+.check{display:flex;gap:12px;min-height:44px;align-items:center;width:100%;font-size:16.5px}
+.check i{width:22px;height:22px;border:2px solid var(--mari);flex:none;display:grid;place-items:center}
+.check[aria-checked=true] i{background:var(--mari)}.check[aria-checked=true] span{text-decoration:line-through;color:var(--muted)}
+.check[aria-checked=true] i::after{content:"";width:6px;height:11px;border:solid var(--plum);border-width:0 3px 3px 0;transform:rotate(42deg) translate(-1px,-1px)}
+
+/* top bar: the logo, the Sleepers, or the sewing box */
+.top{position:relative;overflow:hidden}
+.top>div{position:absolute;inset:0 var(--top) 0 0;display:flex;transition:transform .25s,visibility .25s}
+.top>.off{transform:translateY(-100%);visibility:hidden}
+#sleep button{flex:1;min-width:0;color:var(--plum);display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:5px;position:relative;line-height:1.15;white-space:nowrap}
+#sleep img{width:36px}#sleep b{font-size:15px}#sleep small{grid-column:1/3;text-align:center;font-size:13px;margin-top:1px}
+#sleep .need::after{content:"";position:absolute;inset:3px;border:2px dashed var(--plum);pointer-events:none}
+#sew .quilt{min-height:0;height:100%;width:100%}#sew .tile.app svg{width:32px!important}.tile.hint{background:var(--rose)!important;color:var(--plum);justify-content:center;padding:0 10px 0 14px}.hint p{font-size:13.5px;line-height:1.25;font-weight:600}.desk .hint p{font-size:15.5px}.tile.idle>svg{opacity:.4}
+
+/* open panel */
+#app{position:absolute;inset:0 0 var(--bar);z-index:40;background:var(--pane);display:flex;flex-direction:column;visibility:hidden}
+#app.open{visibility:visible}#app.tall{bottom:0;z-index:46}
+.ah{flex:none;height:var(--top);padding-right:var(--top);display:flex;align-items:center;background:var(--head)}
+.ah .back{width:46px;height:100%;display:grid;place-items:center;flex:none}
+.ah .back svg{width:22px}
+.ah .me{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.ah .me>img{width:42px;flex:none}
+.ah h1{font-size:20px;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ah .me div{min-width:0}
+.ah .st{font-size:13.5px;line-height:1.2;color:var(--headmuted);white-space:nowrap}
+.ah .other{width:46px;height:100%;display:grid;place-items:center;flex:none}.ah .other img{width:36px}
+.ah.rose{background:var(--rose);color:var(--plum)}.ah.rose .st{color:var(--plum)}
+.ah.lilac{background:var(--lilac);color:var(--plum)}.ah.lilac .st{color:var(--plum)}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative}
+.peek{flex:none;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;background:var(--rose);color:var(--plum);font-size:14px;position:relative;min-height:46px}
+.peek::after{content:"";position:absolute;inset:4px;border:2px dashed var(--plum);pointer-events:none}
+.peek b{flex:none}.peek span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.peek u{flex:none;font-weight:700}
+.peek.l{background:var(--lilac)}
+.msgs{padding:16px 14px;display:flex;flex-direction:column;gap:14px;min-height:100%;justify-content:flex-end}
+.you{align-self:flex-end;max-width:84%;background:var(--peri);color:var(--plum);padding:10px 14px;overflow-wrap:anywhere}
+.you small{display:block;font-size:13px;font-weight:600;margin-top:3px}
+.you q{display:block;quotes:none;border-left:3px solid var(--indigo);padding-left:8px;font-size:14px;margin-bottom:6px}
+.them{max-width:92%;font-size:15.5px}.sys{font-size:14px;color:var(--muted)}
+.plan b{display:block;margin-bottom:6px}.plan div{display:flex;gap:10px;padding:3px 0}.plan svg{width:14px;flex:none}
+.ask{background:var(--mari);color:var(--plum);padding:14px 16px;position:relative;width:100%}
+.ask::after{content:"";position:absolute;inset:5px;border:2px dashed var(--plum);pointer-events:none}
+.ask .g{display:block;font-size:18px}.ask u{font-weight:700}
+.comp{flex:none;background:var(--pane2);border-top:var(--seam) solid var(--strip);padding:10px 12px 8px}
+.comp textarea{display:block;width:100%;resize:none;background:var(--well);border:2px solid var(--field);padding:10px 12px;font-size:16px;line-height:1.35;height:48px;max-height:130px}
+.comp textarea::placeholder{color:var(--muted);opacity:1}
+.btns{display:flex;gap:4px;margin-top:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;font-weight:700;display:inline-flex;align-items:center}
+.btn.m{background:var(--mari);color:var(--plum)}.btn.s{color:var(--stop);margin-left:auto}
+.q{display:flex;align-items:center;gap:6px;background:var(--hover);padding:2px 0 2px 12px;margin-bottom:8px;font-size:14px}
+.q span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q button{min-height:44px;padding:0 10px;font-weight:700;color:var(--accent);flex:none}
+.chips{display:flex;gap:8px;margin-bottom:8px}.chips button{background:var(--hover);min-height:40px;padding:0 13px;font-size:14.5px;font-weight:600}
+.page-doc{padding:20px 20px 120px;position:relative;min-height:100%}
+.page-doc .ln{font-size:16.5px;padding:10px 10px;margin:3px -8px;width:calc(100% + 16px);touch-action:manipulation;min-height:44px}
+.page-doc .ln.sel{box-shadow:inset 0 0 0 2px var(--ring)}
+.page-doc [contenteditable]{outline:none;flex:1}.edit .ln{box-shadow:inset 0 -2px 0 var(--mari)}
+.over{position:absolute;left:12px;right:12px;bottom:14px;background:var(--mari);color:var(--plum);padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px #0006;z-index:2}
+.over span{flex:1}.over .btn{background:var(--plum);color:var(--cream)}
+.over.h{background:var(--hover);color:var(--text)}
+.row{display:flex;width:100%;min-height:54px;align-items:center;gap:12px;padding:0 18px;font-size:16px}.row:nth-child(even){background:var(--pane2)}.row span{flex:1}.row small{font-size:14px;color:var(--muted)}
+.later{padding:36px 26px;display:grid;gap:12px;justify-items:start}.later svg,.later img{width:72px}.later h3{font-size:24px}.later p{font-size:16px;color:var(--muted);max-width:32ch}
+
+/* popups */
+.pop{position:absolute;z-index:58;top:calc(var(--top) + 8px);right:8px;width:min(372px,calc(100% - 16px));box-shadow:0 14px 44px #0009;color:var(--plum);background:var(--cream)}
+.pop>header{background:var(--mari);height:48px;display:flex;align-items:center;gap:8px;padding:0 0 0 12px}.pop>header img{width:34px}.pop>header .g{flex:1;font-size:18px;padding-top:3px}
+.x{width:48px;height:48px;display:grid;place-items:center}.x svg{width:16px}
+.safe{padding:20px 20px 14px;position:relative}.safe::after{content:"";position:absolute;inset:7px;border:2px dashed var(--plum);pointer-events:none}
+.safe .t{display:flex;gap:12px;font-size:16px}.safe .t div{flex:1}.safe svg{width:44px;height:44px;flex:none;box-shadow:0 0 0 2px var(--plum)}
+.safe .o{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}.safe .o button{height:50px;text-align:center;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 2px var(--plum)}.safe .o button:first-child{background:var(--plum);color:var(--cream)}
+.safe .l{display:block;margin:auto;min-height:44px;padding:0 20px;text-decoration:underline;font-weight:600;position:relative;z-index:1}
+#menu{top:auto;right:auto;background:var(--ground);padding:0;width:calc(var(--cols)*var(--cell))}
+#menu .quilt{min-height:0;height:calc(var(--rows)*var(--cell))}#menu .tile.app .g{font-size:15.5px}#menu .tile.app.slim{justify-content:flex-start;padding-left:14px}
+#menu .tile[aria-pressed=true]{background:var(--mari)!important}
+#menu .req{background:var(--mari);color:var(--plum);font-weight:700}
+#menu .req+.quilt{border-top:var(--seam) solid var(--strip);height:calc(var(--rows)*var(--cell) + var(--seam))}
+#menu .row{min-height:52px}#menu .req{background:var(--mari);color:var(--plum);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:12px 16px;gap:0}.seg button{min-height:46px;text-align:center;font-weight:700;background:var(--well)}.seg [aria-pressed=true]{background:var(--mari);color:var(--plum)}
+#shade{position:absolute;inset:0;z-index:50;background:#1f182caa}
+#wake{z-index:66;top:50%;left:50%;right:auto;transform:translate(-50%,-50%)}#wake p{font-size:16px;margin-top:6px}#wake .safe .o{grid-template-columns:1fr}
+#veil{position:absolute;inset:0;z-index:65;background:#1f182ccc}
+#awake{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:var(--pane);padding:22px 20px;box-shadow:0 14px 44px #0007}#awake h2{font-size:24px}#awake p{margin:8px 0 16px}#awake .btn{width:100%;justify-content:center}#awake .btn+.btn{margin-top:8px;background:var(--hover)}
+#corner.holding{background:var(--mari)}#corner.holding img{transform:rotate(180deg);transition:transform 1.4s linear}
+#perm{background:var(--pane);color:var(--text);max-height:calc(100% - var(--top) - 16px);overflow-y:auto}
+#perm>header{background:var(--c,var(--head));color:var(--plum);--i:#292039;--o:#FFF4DC}#perm>header svg{width:28px;flex:none}#perm>header .x svg{width:16px}
+#perm>p{padding:12px 16px 0;font-size:14.5px;color:var(--muted)}#perm>p:last-child{padding-bottom:16px}
+.pr{padding:14px 16px 2px}.pr>b{font-size:16px}
+.chain{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px;font-size:13.5px}.chain span{background:var(--well);color:var(--muted);padding:3px 8px}.chain span:last-child{background:var(--mari);color:var(--plum);font-weight:600}
+.pr .seg{grid-template-columns:repeat(4,1fr);padding:0}.pr .seg button{min-height:44px;font-size:14px}
+.crumb{display:flex;height:100%}.crumb button{width:46px;display:grid;place-items:center}
+.vs{position:absolute;width:14px;margin-left:-7px;background:var(--strip);z-index:2;pointer-events:none}.vs::before,.vs::after{content:"";position:absolute;left:0;top:0;width:14px;height:14px;background:var(--sq)}.vs::after{top:auto;bottom:0}
+.tile.gapl{padding-left:7px}.tile.gapr{padding-right:7px}
+/* desktop */.desk #app .back svg{width:16px}.desk .live.many{justify-content:flex-start;padding:18px 20px;gap:5px}.desk .live.many .ln{padding:9px 12px;font-size:16px}.desk .live.many h3{margin-top:8px;font-size:19px!important}
+.desk{--top:78px;--bar:46px}
+.desk body{display:grid;place-items:center}
+.desk #phone{width:100%;height:min(100%,66vw);box-shadow:none}
+.desk .word{font-size:38px}.desk .word b{width:42px;height:46px;font-size:34px}
+.desk #sleep{left:auto;width:480px}.desk #sew{left:auto;width:620px}
+.desk #app{left:max(0px,calc(37.5% - 410px));right:auto;width:820px;top:calc(var(--top) + 14px);bottom:calc(var(--bar) + 14px);box-shadow:0 18px 60px #0009}
+.desk #app.chat{left:auto;right:0;width:25%;min-width:380px}
+.desk #app .ah{height:62px;padding-right:0}.desk #app .page-doc{padding:26px 40px 120px}
+.desk #dream .ah .btn{margin-right:10px}
+.desk .tile.app.big svg{width:72px;max-width:72px}
+.desk .sl.small p{display:none}
+.chatbox{display:flex;flex-direction:column;height:100%}.chatbox .ah{height:46px;padding:0 6px 0 10px}.chatbox .back{display:none}.chatbox .ah .me>img{width:32px}.chatbox .ah h1{font-size:18px}.chatbox .ah .me>div{display:flex;align-items:center;gap:9px}.chatbox .other{width:42px}.chatbox .other img{width:30px}.chatbox .comp{border-top-width:0}
+@media (hover:hover){.desk .tile.app:hover,.desk .sl button:hover,.desk #nav .tile:hover{filter:brightness(1.08)}}
+[hidden]{display:none!important}
+.tile.dream{--i:#292039;--o:#FFF4DC}.tile.dream>header{background:var(--c)!important;color:var(--plum)}
+.tile.dream>header svg{width:26px;height:26px;flex:none}.tile.dream .body>svg{width:100%;height:100%;display:block}
+#dream{position:absolute;inset:0 0 var(--bar);z-index:30;background:var(--ground);display:flex;flex-direction:column;visibility:hidden}
+#dream.open{visibility:visible}#dream .page{flex:1}
+#dream>.ah{background:var(--c);color:var(--plum);--i:#292039;--o:#FFF4DC}#dream>.ah .me svg{width:34px;flex:none}
+.quilting #top{z-index:46}
+/* quilting by touch */
+.quilting #pages{overflow:hidden;touch-action:none}
+.quilting .quilt{touch-action:none;background-image:linear-gradient(90deg,#8c90d670 1px,transparent 1px),linear-gradient(#8c90d670 1px,transparent 1px);background-size:calc(100%/var(--cols)) calc(100%/var(--rows))}
+.quilting .tile *{pointer-events:none}
+.quilting .tile{cursor:grab}
+.grip{display:none}
+.tile.pick{z-index:4}
+.tile.pick .grip{display:block;position:absolute;inset:0;border:3px solid var(--mari);pointer-events:none;z-index:3}
+.grip i{position:absolute;background:var(--mari);width:34px;height:12px;left:calc(50% - 17px);top:0}
+.grip i:nth-child(2){top:auto;bottom:0}.grip i:nth-child(3),.grip i:nth-child(4){width:12px;height:34px;top:calc(50% - 17px);left:0}.grip i:nth-child(4){left:auto;right:0}
+.tile.app .grip i{width:24px;height:8px;left:calc(50% - 12px)}.tile.app .grip i:nth-child(3),.tile.app .grip i:nth-child(4){width:8px;height:24px;top:calc(50% - 12px);left:0}.tile.app .grip i:nth-child(4){left:auto}
+.tile.app.wide{flex-direction:row;gap:10px}.tile.app.wide svg,.tile.app.wide img{width:42px!important}.app.wide .g{font-size:17px;max-width:62%}
+/* half sizes: a strip half a square tall, or a small square with only its icon */
+.tile.app.slim{flex-direction:row;gap:7px}.tile.app.slim svg,.tile.app.slim img{width:25px!important;flex:none}.tile.app.slim .g{font-size:14.5px;max-width:78%;padding-top:2px}
+.tile.app.tiny svg,.tile.app.tiny img{width:28px!important}.tile.app.tiny .g{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tile.app.tiny em{min-width:16px;font-size:12px;line-height:16px}
+.tile.app.tiny .grip i,.tile.app.slim .grip i{height:6px}.tile.app.tiny .grip i:nth-child(n+3),.tile.app.slim .grip i:nth-child(n+3){width:6px;height:20px;top:calc(50% - 10px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="phone">
+  <div class="top" id="top"><div id="brand"><span class="ico"><img alt="" data-art="icon"></span><span class="word g" role="img" aria-label="Sleepover"><b>S</b><span>leepover</span></span></div><div id="sleep" class="off" role="group" aria-label="Sleepers"></div><div id="sew" class="off" role="group" aria-label="Sewing box"></div></div>
+  <div id="pages"></div>
+  <section id="dream" aria-label="Open Dream"></section>
+  <nav id="nav" aria-label="Dreams"></nav>
+  <div id="ghost" hidden></div>
+  <section id="app" aria-label="Open Scene"></section>
+  <div id="shade" hidden></div>
+  <div id="menu" class="pop" role="dialog" aria-label="Settings" hidden></div>
+  <div id="perm" class="pop" role="dialog" aria-label="Permissions" hidden></div>
+  <div id="awake" role="region" aria-label="You are awake" hidden></div>
+  <div id="veil" hidden></div>
+  <div id="wake" class="pop" role="alertdialog" aria-label="Wake Up" hidden></div>
+  <div id="req" class="pop" role="dialog" aria-label="Pip needs your OK" hidden></div>
+  <button id="corner" aria-label="Settings" aria-expanded="false"><img alt="" data-art="daisy"><span id="badge" hidden></span></button>
+</main>
+<script>
+const DESK=true,COLS=DESK?16:4,ROWS=DESK?8:7;document.documentElement.classList.toggle('desk',DESK);
+const ART={"pip": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2286%22 viewBox=%22-7 -16 114 102%22%3E%3Cpath d=%22M22 38L24 9Q25 6 28 8L46 21Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M22 38L24 9Q25 6 28 8L46 21Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22/%3E%3Cpath d=%22M44.5 6.5A5.5 5.5 0 1 1 55.5 6.5A5.5 5.5 0 1 1 44.5 6.5Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19.5 33H19.5A6 6 0 0 1 25.5 39V47A6 6 0 0 1 19.5 53H19.5A6 6 0 0 1 13.5 47V39A6 6 0 0 1 19.5 33Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M19.5 33H19.5A6 6 0 0 1 25.5 39V47A6 6 0 0 1 19.5 53H19.5A6 6 0 0 1 13.5 47V39A6 6 0 0 1 19.5 33Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M41 19H59A21 21 0 0 1 80 40V43A21 21 0 0 1 59 64H41A21 21 0 0 1 20 43V40A21 21 0 0 1 41 19Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M22 38L24 9Q25 6 28 8L46 21Z%22 fill=%22%23E9A6B7%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M27 27L28.500 15L36.500 21Z%22 fill=%22%23C66A8A%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M22 38L24 9Q25 6 28 8L46 21Z%22 fill=%22%23E9A6B7%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M27 27L28.500 15L36.500 21Z%22 fill=%22%23C66A8A%22/%3E%3C/g%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23292039%22 stroke-width=%227%22/%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23FFF4DC%22 stroke-width=%222.400%22/%3E%3Cpath d=%22M44.5 6.5A5.5 5.5 0 1 1 55.5 6.5A5.5 5.5 0 1 1 44.5 6.5Z%22 fill=%22%23C66A8A%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19.5 33H19.5A6 6 0 0 1 25.5 39V47A6 6 0 0 1 19.5 53H19.5A6 6 0 0 1 13.5 47V39A6 6 0 0 1 19.5 33Z%22 fill=%22%23E9A6B7%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M19.5 33H19.5A6 6 0 0 1 25.5 39V47A6 6 0 0 1 19.5 53H19.5A6 6 0 0 1 13.5 47V39A6 6 0 0 1 19.5 33Z%22 fill=%22%23E9A6B7%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M41 19H59A21 21 0 0 1 80 40V43A21 21 0 0 1 59 64H41A21 21 0 0 1 20 43V40A21 21 0 0 1 41 19Z%22 fill=%22%23E9A6B7%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M38 29H62A10 10 0 0 1 72 39V44A10 10 0 0 1 62 54H38A10 10 0 0 1 28 44V39A10 10 0 0 1 38 29Z%22 fill=%22%23292039%22/%3E%3Cellipse cx=%2240%22 cy=%2240.500%22 rx=%223%22 ry=%224%22 fill=%22%23FFF4DC%22/%3E%3Cellipse cx=%2260%22 cy=%2240.500%22 rx=%223%22 ry=%224%22 fill=%22%23FFF4DC%22/%3E%3Cpath d=%22M47 47q3 2.800 6 0%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%222.200%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E%0A", "mochi": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2286%22 viewBox=%22-7 -16 114 102%22%3E%3Cpath d=%22M34 22C20 10 5 28 4 47C3 62 17 66 22 53C25 44 26 34 34 30Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M34 22C20 10 5 28 4 47C3 62 17 66 22 53C25 44 26 34 34 30Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22/%3E%3Cpath d=%22M44.5 6.5A5.5 5.5 0 1 1 55.5 6.5A5.5 5.5 0 1 1 44.5 6.5Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M41 19H59A21 21 0 0 1 80 40V43A21 21 0 0 1 59 64H41A21 21 0 0 1 20 43V40A21 21 0 0 1 41 19Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M34 22C20 10 5 28 4 47C3 62 17 66 22 53C25 44 26 34 34 30Z%22 fill=%22%23FFF4DC%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M26 24C17 21 10 34 9 47C9 56 16 57 18 50C20 42 21 33 26 24Z%22 fill=%22%23B9A5E0%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M34 22C20 10 5 28 4 47C3 62 17 66 22 53C25 44 26 34 34 30Z%22 fill=%22%23FFF4DC%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M26 24C17 21 10 34 9 47C9 56 16 57 18 50C20 42 21 33 26 24Z%22 fill=%22%23B9A5E0%22/%3E%3C/g%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23292039%22 stroke-width=%227%22/%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23FFF4DC%22 stroke-width=%222.400%22/%3E%3Cpath d=%22M44.5 6.5A5.5 5.5 0 1 1 55.5 6.5A5.5 5.5 0 1 1 44.5 6.5Z%22 fill=%22%23B9A5E0%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M41 19H59A21 21 0 0 1 80 40V43A21 21 0 0 1 59 64H41A21 21 0 0 1 20 43V40A21 21 0 0 1 41 19Z%22 fill=%22%23FFF4DC%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M38 29H62A10 10 0 0 1 72 39V44A10 10 0 0 1 62 54H38A10 10 0 0 1 28 44V39A10 10 0 0 1 38 29Z%22 fill=%22%23292039%22/%3E%3Cellipse cx=%2240%22 cy=%2240.500%22 rx=%223%22 ry=%224%22 fill=%22%23FFF4DC%22/%3E%3Cellipse cx=%2260%22 cy=%2240.500%22 rx=%223%22 ry=%224%22 fill=%22%23FFF4DC%22/%3E%3Cpath d=%22M47 47q3 2.800 6 0%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%222.200%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E%0A", "nim": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2286%22 viewBox=%22-7 -16 114 102%22%3E%3Cpath d=%22M13.5 23A11.5 11.5 0 1 1 36.5 23A11.5 11.5 0 1 1 13.5 23Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M13.5 23A11.5 11.5 0 1 1 36.5 23A11.5 11.5 0 1 1 13.5 23Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22/%3E%3Cpath d=%22M44.5 6.5A5.5 5.5 0 1 1 55.5 6.5A5.5 5.5 0 1 1 44.5 6.5Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M41 19H59A21 21 0 0 1 80 40V43A21 21 0 0 1 59 64H41A21 21 0 0 1 20 43V40A21 21 0 0 1 41 19Z%22 fill=%22%23FFFAEE%22 stroke=%22%23FFFAEE%22 stroke-width=%2211%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M13.5 23A11.5 11.5 0 1 1 36.5 23A11.5 11.5 0 1 1 13.5 23Z%22 fill=%22%23A9BDF2%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 23A6 6 0 1 1 31 23A6 6 0 1 1 19 23Z%22 fill=%22%235859A6%22/%3E%3Cg transform=%22matrix(-1 0 0 1 100 0)%22%3E%3Cpath d=%22M13.5 23A11.5 11.5 0 1 1 36.5 23A11.5 11.5 0 1 1 13.5 23Z%22 fill=%22%23A9BDF2%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 23A6 6 0 1 1 31 23A6 6 0 1 1 19 23Z%22 fill=%22%235859A6%22/%3E%3C/g%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23292039%22 stroke-width=%227%22/%3E%3Cpath d=%22M50 22V11%22 stroke=%22%23FFF4DC%22 stroke-width=%222.400%22/%3E%3Cpath d=%22M44.5 6.5A5.5 5.5 0 1 1 55.5 6.5A5.5 5.5 0 1 1 44.5 6.5Z%22 fill=%22%23E8B25A%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M41 19H59A21 21 0 0 1 80 40V43A21 21 0 0 1 59 64H41A21 21 0 0 1 20 43V40A21 21 0 0 1 41 19Z%22 fill=%22%23A9BDF2%22 stroke=%22%23292039%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M38 29H62A10 10 0 0 1 72 39V44A10 10 0 0 1 62 54H38A10 10 0 0 1 28 44V39A10 10 0 0 1 38 29Z%22 fill=%22%23292039%22/%3E%3Cpath d=%22M35 40q4.500 5 9 0M56 40q4.500 5 9 0%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%222.800%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E%0A", "icon": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22512%22 height=%22512%22 viewBox=%2210 10 180 180%22%3E%3Cdefs%3E%3CclipPath id=%22q14%22%3E%3Crect x=%2212%22 y=%2212%22 width=%22176%22 height=%22176%22 rx=%2244%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path=%22url(%23q14)%22%3E%3Crect x=%2212%22 y=%2212%22 width=%22176%22 height=%22176%22 fill=%22%2338366F%22/%3E%3Cpath transform=%22translate(47 52) scale(.92)%22 d=%22M-2-17a17 17 0 1 0 18 24a15 15 0 0 1-18-24z%22 fill=%22%23E8B25A%22/%3E%3Cpath d=%22M76.0 29.5L77.7 34.3L82.5 36.0L77.7 37.7L76.0 42.5L74.3 37.7L69.5 36.0L74.3 34.3Z%22 fill=%22%23E8B25A%22 stroke=%22%23E8B25A%22 stroke-width=%221.0%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M160.0 49.5L162.3 55.7L168.5 58.0L162.3 60.3L160.0 66.5L157.7 60.3L151.5 58.0L157.7 55.7Z%22 fill=%22%23E8B25A%22 stroke=%22%23E8B25A%22 stroke-width=%221.4%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M33.0 81.5L34.7 86.3L39.5 88.0L34.7 89.7L33.0 94.5L31.3 89.7L26.5 88.0L31.3 86.3Z%22 fill=%22%23E8B25A%22 stroke=%22%23E8B25A%22 stroke-width=%221.0%22 stroke-linejoin=%22round%22/%3E%3Cg transform=%22rotate(5 100 110)%22%3E%3Cpath d=%22M112 66L115 48%22 stroke=%22%23A9BDF2%22 stroke-width=%225.5%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22116%22 cy=%2243%22 r=%229%22 fill=%22%23FFF4DC%22/%3E%3Ccircle cx=%22116%22 cy=%2243%22 r=%225.5%22 fill=%22%23E9A6B7%22/%3E%3Crect x=%2246%22 y=%2286%22 width=%2224%22 height=%2236%22 rx=%2212%22 fill=%22%23FFF4DC%22/%3E%3Crect x=%22130%22 y=%2286%22 width=%2224%22 height=%2236%22 rx=%2212%22 fill=%22%23FFF4DC%22/%3E%3Crect x=%2256%22 y=%2284%22 width=%228%22 height=%2240%22 rx=%223%22 fill=%22%23A9BDF2%22/%3E%3Crect x=%22136%22 y=%2284%22 width=%228%22 height=%2240%22 rx=%223%22 fill=%22%23A9BDF2%22/%3E%3Crect x=%2261%22 y=%2262%22 width=%2278%22 height=%2284%22 rx=%2225%22 fill=%22%23FFF4DC%22/%3E%3Crect x=%2271%22 y=%2274%22 width=%2258%22 height=%2240%22 rx=%2215%22 fill=%22%2338366F%22/%3E%3Cpath d=%22M79 91q7 8 14 0M107 91q7 8 14 0%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%224.2%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M6.0 136.8L14.4 134.3L22.8 132.0L31.1 130.0L39.5 128.1L47.9 126.6L56.3 125.2L56.3 159.0L47.9 160.3L39.5 161.9L31.1 163.7L22.8 165.8L14.4 168.1L6.0 170.6Z%22 fill=%22%23E8B25A%22 /%3E%3Cpath d=%22M56.0 125.2L63.4 124.3L70.8 123.4L78.1 122.8L85.5 122.4L92.9 122.1L100.3 122.0L100.3 155.8L92.9 155.8L85.5 156.1L78.1 156.6L70.8 157.2L63.4 158.0L56.0 159.0Z%22 fill=%22%2381A5A5%22 /%3E%3Cpath d=%22M100.0 122.0L107.4 122.1L114.8 122.4L122.2 122.8L129.5 123.5L136.9 124.3L144.3 125.3L144.3 159.0L136.9 158.0L129.5 157.2L122.2 156.6L114.8 156.1L107.4 155.8L100.0 155.8Z%22 fill=%22%235859A6%22 /%3E%3Cpath d=%22M144.0 125.2L152.4 126.6L160.8 128.2L169.2 130.0L177.5 132.1L185.9 134.4L194.3 136.9L194.3 170.7L185.9 168.1L177.5 165.8L169.2 163.8L160.8 161.9L152.4 160.4L144.0 159.0Z%22 fill=%22%23E9A6B7%22 /%3E%3Cpath d=%22M6.0 170.6L14.4 168.1L22.8 165.8L31.1 163.7L39.5 161.9L47.9 160.3L56.3 159.0L56.3 217.2L47.9 218.6L39.5 220.1L31.1 222.0L22.8 224.0L14.4 226.3L6.0 228.8Z%22 fill=%22%235859A6%22 /%3E%3Cpath d=%22M56.0 159.0L63.4 158.0L70.8 157.2L78.1 156.6L85.5 156.1L92.9 155.8L100.3 155.8L100.3 214.0L92.9 214.1L85.5 214.4L78.1 214.8L70.8 215.4L63.4 216.3L56.0 217.2Z%22 fill=%22%23E9A6B7%22 /%3E%3Cpath d=%22M100.0 155.8L107.4 155.8L114.8 156.1L122.2 156.6L129.5 157.2L136.9 158.0L144.3 159.0L144.3 217.3L136.9 216.3L129.5 215.5L122.2 214.8L114.8 214.4L107.4 214.1L100.0 214.0Z%22 fill=%22%2381A5A5%22 /%3E%3Cpath d=%22M144.0 159.0L152.4 160.4L160.8 161.9L169.2 163.8L177.5 165.8L185.9 168.1L194.3 170.7L194.3 228.9L185.9 226.4L177.5 224.1L169.2 222.0L160.8 220.2L152.4 218.6L144.0 217.2Z%22 fill=%22%23E8B25A%22 /%3E%3Cpath d=%22M8.0 170.0L18.2 167.0L28.4 164.3L38.7 162.1L48.9 160.1L59.1 158.6L69.3 157.3L79.6 156.5L89.8 155.9L100.0 155.8L110.2 155.9L120.4 156.5L130.7 157.3L140.9 158.6L151.1 160.1L161.3 162.1L171.6 164.3L181.8 167.0L192.0 170.0M56 125V200M100 122V200M144 125V200%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M23.13 157.12L24.74 156.71L26.36 156.31L27.98 155.93M31.91 155.02L33.54 154.66L35.17 154.31L36.80 153.97M40.75 153.17L42.39 152.86L44.03 152.56L45.67 152.27M47.65 147.36L47.65 145.69L47.65 144.02L47.65 142.36M45.22 138.26L43.59 138.56L41.95 138.89L40.32 139.22M35.49 140.25L33.86 140.61L32.24 140.98L30.62 141.37M25.82 142.55L24.21 142.96L22.60 143.40L20.99 143.83M18.90 148.69L19.15 150.34L19.47 151.97L19.85 153.59M64.35 139.89L64.35 141.55L64.35 143.22L64.35 144.89M66.40 149.27L68.06 149.09L69.72 148.91L71.37 148.75M75.49 148.40L77.15 148.26L78.81 148.15L80.47 148.05M84.59 147.79L86.26 147.71L87.92 147.64L89.59 147.58M91.65 142.87L91.65 141.20L91.65 139.53L91.65 137.87M89.59 133.30L87.92 133.37L86.26 133.44L84.59 133.51M80.47 133.77L78.81 133.87L77.15 134.01L75.49 134.15M71.37 134.51L69.71 134.68L68.06 134.86L66.40 135.05M108.35 137.87L108.35 139.53L108.35 141.20L108.35 142.87M110.41 147.58L112.08 147.64L113.74 147.71L115.41 147.79M119.53 148.05L121.19 148.15L122.85 148.26L124.51 148.40M128.63 148.75L130.28 148.91L131.94 149.09L133.60 149.27M135.65 144.89L135.65 143.22L135.65 141.55L135.65 139.89M133.60 135.05L131.94 134.86L130.29 134.68L128.63 134.51M124.51 134.15L122.85 134.01L121.19 133.87L119.53 133.77M115.41 133.51L113.74 133.44L112.08 133.37L110.41 133.30M152.35 142.36L152.35 144.02L152.35 145.69L152.35 147.36M154.33 152.27L155.97 152.56L157.61 152.86L159.25 153.17M163.20 153.97L164.83 154.31L166.46 154.66L168.09 155.02M172.02 155.93L173.64 156.31L175.26 156.71L176.87 157.12M180.15 153.59L180.53 151.97L180.85 150.34L181.10 148.69M179.01 143.83L177.40 143.40L175.79 142.96L174.18 142.55M169.38 141.37L167.76 140.98L166.14 140.61L164.51 140.25M159.68 139.22L158.05 138.89L156.41 138.56L154.78 138.26M33.04 173.51L34.37 174.51L35.76 175.44L37.17 176.31M40.92 178.22L42.46 178.86L44.02 179.43L45.62 179.92M47.65 177.13L47.65 175.46L47.65 173.80L47.65 172.13M46.03 169.11L44.39 169.41L42.76 169.73L41.12 170.06M37.90 170.73L36.27 171.07L34.64 171.44L33.02 171.81M64.35 167.56L64.35 169.23L64.35 170.90L64.35 172.56M64.35 175.12L64.35 176.79L64.35 178.45L64.35 180.12M66.40 181.40L68.07 181.40L69.73 181.40L71.40 181.40M75.50 181.40L77.17 181.40L78.83 181.40L80.50 181.40M84.60 181.40L86.27 181.40L87.93 181.40L89.60 181.40M91.65 179.61L91.65 177.94L91.65 176.27L91.65 174.61M91.65 171.02L91.65 169.35L91.65 167.68L91.65 166.02M89.59 164.30L87.92 164.37L86.26 164.44L84.59 164.51M80.47 164.77L78.81 164.87L77.15 165.01L75.49 165.15M71.37 165.51L69.71 165.68L68.06 165.86L66.40 166.05M108.35 166.02L108.35 167.68L108.35 169.35L108.35 171.02M108.35 174.61L108.35 176.27L108.35 177.94L108.35 179.61M110.40 181.40L112.07 181.40L113.73 181.40L115.40 181.40M119.50 181.40L121.17 181.40L122.83 181.40L124.50 181.40M128.60 181.40L130.27 181.40L131.93 181.40L133.60 181.40M135.65 180.12L135.65 178.45L135.65 176.79L135.65 175.12M135.65 172.56L135.65 170.90L135.65 169.23L135.65 167.56M133.60 166.05L131.94 165.86L130.29 165.68L128.63 165.51M124.51 165.15L122.85 165.01L121.19 164.87L119.53 164.77M115.41 164.51L113.74 164.44L112.08 164.37L110.41 164.30M152.35 172.13L152.35 173.80L152.35 175.46L152.35 177.13M154.38 179.92L155.98 179.43L157.54 178.86L159.08 178.22M162.83 176.31L164.24 175.44L165.63 174.51L166.96 173.51M166.98 171.81L165.36 171.44L163.73 171.07L162.10 170.73M158.88 170.06L157.24 169.73L155.61 169.41L153.97 169.11M18.60 119.94L18.60 118.27L18.60 116.61L18.60 114.94M18.60 110.82L18.60 109.15L18.60 107.49L18.60 105.82M18.60 101.70L18.60 100.03L18.60 98.36L18.60 96.70M18.60 92.58L18.60 90.91L18.60 89.24L18.60 87.58M18.60 83.46L18.60 81.79L18.60 80.12L18.60 78.46M18.60 74.33L18.60 72.67L18.60 71.00L18.60 69.33M18.60 65.21L18.60 63.55L18.60 61.88L18.60 60.21M18.60 56.09L18.65 54.43L18.76 52.76L18.92 51.11M19.70 47.06L20.14 45.45L20.63 43.86L21.22 42.30M22.94 38.56L23.74 37.10L24.62 35.68L25.56 34.31M28.12 31.09L29.26 29.87L30.46 28.71L31.69 27.59M34.96 25.09L36.37 24.19L37.80 23.34L39.27 22.56M43.05 20.93L44.63 20.39L46.22 19.90L47.84 19.52M51.90 18.84L53.56 18.68L55.23 18.63L56.90 18.60M61.02 18.60L62.68 18.60L64.35 18.60L66.02 18.60M70.14 18.60L71.80 18.60L73.47 18.60L75.14 18.60M79.26 18.60L80.92 18.60L82.59 18.60L84.26 18.60M88.38 18.60L90.05 18.60L91.71 18.60L93.38 18.60M97.50 18.60L99.17 18.60L100.83 18.60L102.50 18.60M106.62 18.60L108.29 18.60L109.95 18.60L111.62 18.60M115.74 18.60L117.41 18.60L119.08 18.60L120.74 18.60M124.86 18.60L126.53 18.60L128.20 18.60L129.86 18.60M133.98 18.60L135.65 18.60L137.32 18.60L138.98 18.60M143.10 18.60L144.77 18.63L146.44 18.68L148.10 18.84M152.16 19.52L153.78 19.90L155.37 20.39L156.95 20.93M160.73 22.56L162.20 23.34L163.63 24.19L165.04 25.09M168.31 27.59L169.54 28.71L170.74 29.87L171.88 31.09M174.44 34.31L175.38 35.68L176.26 37.10L177.06 38.56M178.78 42.30L179.37 43.86L179.86 45.45L180.30 47.06M181.08 51.11L181.24 52.76L181.35 54.43L181.40 56.09M181.40 60.21L181.40 61.88L181.40 63.55L181.40 65.21M181.40 69.33L181.40 71.00L181.40 72.67L181.40 74.33M181.40 78.46L181.40 80.12L181.40 81.79L181.40 83.46M181.40 87.58L181.40 89.24L181.40 90.91L181.40 92.58M181.40 96.70L181.40 98.36L181.40 100.03L181.40 101.70M181.40 105.82L181.40 107.49L181.40 109.15L181.40 110.82M181.40 114.94L181.40 116.61L181.40 118.27L181.40 119.94%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%222.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M8.0 133.2L18.2 130.2L28.4 127.6L38.7 125.3L48.9 123.4L59.1 121.8L69.3 120.6L79.6 119.7L89.8 119.2L100.0 119.0L110.2 119.2L120.4 119.7L130.7 120.6L140.9 121.8L151.1 123.4L161.3 125.3L171.6 127.6L181.8 130.2L192.0 133.2%22 fill=%22none%22 stroke=%22%2338366F%22 stroke-width=%2212%22/%3E%3Cpath d=%22M8.0 136.2L18.2 133.2L28.4 130.6L38.7 128.3L48.9 126.4L59.1 124.8L69.3 123.6L79.6 122.7L89.8 122.2L100.0 122.0L110.2 122.2L120.4 122.7L130.7 123.6L140.9 124.8L151.1 126.4L161.3 128.3L171.6 130.6L181.8 133.2L192.0 136.2%22 fill=%22none%22 stroke=%22%23FFF4DC%22 stroke-width=%229%22/%3E%3C/g%3E%3C/svg%3E%0A", "daisy": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M50 50C30 40 30 18 50 14C70 18 70 40 50 50C60 30 82 30 86 50C82 70 60 70 50 50C70 60 70 82 50 86C30 82 30 60 50 50C40 70 18 70 14 50C18 30 40 30 50 50Z%22 fill=%22%23FFF4DC%22%3E%3C/path%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2210%22 fill=%22%23E8B25A%22%3E%3C/circle%3E%3C/svg%3E%0A", "star": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%235859A6%22/%3E%3Cpath d=%22M50 10L60 40L90 50L60 60L50 90L40 60L10 50L40 40Z%22 fill=%22%23E8B25A%22/%3E%3Cpath d=%22M0 0H22L0 22ZM100 0V22L78 0ZM100 100H78L100 78ZM0 100V78L22 100Z%22 fill=%22%23A9BDF2%22/%3E%3C/svg%3E%0A", "moon": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%2338366F%22/%3E%3Cpath d=%22M46 22A29 29 0 1 0 78 62A25 25 0 0 1 46 22Z%22 fill=%22%23E8B25A%22/%3E%3Cpath d=%22M72 20L76 30L86 34L76 38L72 48L68 38L58 34L68 30Z%22 fill=%22%23FFF4DC%22/%3E%3C/svg%3E%0A", "flower": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%2381A5A5%22/%3E%3Cpath d=%22M50 50C30 40 30 18 50 14C70 18 70 40 50 50C60 30 82 30 86 50C82 70 60 70 50 50C70 60 70 82 50 86C30 82 30 60 50 50C40 70 18 70 14 50C18 30 40 30 50 50Z%22 fill=%22%23FFF4DC%22/%3E%3Cpath d=%22M50 40A10 10 0 1 1 49.900 40Z%22 fill=%22%23E8B25A%22/%3E%3C/svg%3E%0A", "pinwheel": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23FFF4DC%22/%3E%3Cpath d=%22M0 0H50L0 50ZM100 0V50L50 0ZM100 100H50L100 50ZM0 100V50L50 100Z%22 fill=%22%23E9A6B7%22/%3E%3Cpath d=%22M50 50L25 25H50ZM50 50L75 25V50ZM50 50L75 75H50ZM50 50L25 75V50Z%22 fill=%22%235859A6%22/%3E%3C/svg%3E%0A", "undo": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M30 40H60A19 19 0 0 1 60 78H40%22 fill=%22none%22 stroke=%22%23292039%22 stroke-width=%2212%22%3E%3C/path%3E%3Cpath d=%22M40 16L12 40L40 64Z%22 fill=%22%23292039%22%3E%3C/path%3E%3C/svg%3E%0A", "done": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M14 54L30 40L44 56L74 18L90 32L46 86Z%22 fill=%22%23292039%22%3E%3C/path%3E%3C/svg%3E%0A"};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const face=n=>`<img alt="" src="${ART[n]}">`;
+const set=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('so-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('so-'+k,JSON.stringify(v))}catch(e){}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$$('[data-art]').forEach(i=>i.src=ART[i.dataset.art]);
+
+/* brightness: saved choice, otherwise the viewer's own setting */
+const root=document.documentElement;
+function light(v){root.dataset.light=v}
+light(store.get('light',null)||((root.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'))==='light'?'full':'night'));
+
+/* chunky hand-cut glyphs */
+const P='#292039',C='#FFF4DC';
+const G={
+ web:`<path d="M5 9l39-3 1 36-40 2z" fill="var(--i,#292039)"/><path d="M10 19l30-1v19l-30 1z" fill="var(--o,#FFF4DC)"/><path d="M11 11h5v4h-5zM19 11h5v4h-5z" fill="var(--o,#FFF4DC)"/>`,
+ note:`<path d="M8 5l33 2-1 27-10 10-23-1z" fill="var(--i,#292039)"/><path d="M30 44l1-10 9-1z" fill="var(--o,#FFF4DC)"/><path d="M14 14l20 1v4l-20-1zM14 23l14 1v4l-14-1z" fill="var(--o,#FFF4DC)"/>`,
+ dice:`<path d="M9 7l34 3-3 33-33-3z" fill="var(--i,#292039)"/><path d="M15 14h7v7h-7zM28 29h7v7h-7zM22 22h6v6h-6z" fill="var(--o,#FFF4DC)"/>`,
+ files:`<path d="M4 10l16-1 4 6 21 1-1 26-40 1z" fill="var(--i,#292039)"/><path d="M9 22l31 1v4l-31-1z" fill="var(--o,#FFF4DC)"/>`,
+ doc:`<path d="M10 4l21 1 10 11-1 28-31 1z" fill="var(--i,#292039)"/><path d="M16 20l18 1v4l-18-1zM16 30l18 1v4l-18-1z" fill="var(--o,#FFF4DC)"/>`,
+ board:`<path d="M4 7l41 1-1 27-20 1-9 9v-9l-11-1z" fill="var(--i,#292039)"/><path d="M12 16h25v4H12zM12 25h17v4H12z" fill="var(--o,#FFF4DC)"/>`,
+ log:`<path d="M4 27l10-1 6-15 9 27 6-12 10 1v6l-14-1-3 11-5-1-5-20-2 7-12 1z" fill="var(--i,#292039)"/>`,
+ follow:`<path d="M2 25Q24 2 47 25Q24 47 2 25z" fill="var(--i,#292039)"/><path d="M17 17h15v16H17z" fill="var(--o,#FFF4DC)"/><path d="M21 21h7v8h-7z" fill="var(--i,#292039)"/>`,
+ canvas:`<path d="M5 6h22v24H5z" fill="var(--i,#292039)"/><path d="M22 20l22 3-3 21-22-3z" fill="var(--o,#FFF4DC)"/><path d="M30 5l14 2-2 11-13-1z" fill="var(--i,#292039)"/>`,
+ styles:`<path d="M4 6l19-1v20H4z" fill="var(--i,#292039)"/><path d="M26 5l19 1-1 19H26z" fill="var(--o,#FFF4DC)"/><path d="M4 28h19v17H5z" fill="var(--o,#FFF4DC)"/><path d="M26 28l18 1v16H26z" fill="var(--i,#292039)"/>`,
+ assets:`<path d="M5 8l39-1 1 35-40 1z" fill="var(--i,#292039)"/><path d="M10 37l11-16 8 10 4-5 7 11z" fill="var(--o,#FFF4DC)"/><path d="M30 13h7v7h-7z" fill="var(--o,#FFF4DC)"/>`,
+ home:`<path d="M3 12l7-1 1 15 34 1 1 15h-7l-1-6H11l-1 7H3z" fill="var(--i)"/><path d="M14 16l11-1 1 8-12 1z" fill="var(--i)"/><path d="M29 17l14 2 1 6-15-1z" fill="var(--i)"/><path d="M16 31l5 0 0 4-5 0zM27 31l5 0 0 4-5 0z" fill="var(--o)"/>`,
+ implement:`<path d="M6 9l19-4 6 7 9-2 4 8-7 5-8-3-5 3-14-1z" fill="var(--i)"/><path d="M19 22l9-1 3 22-10 2z" fill="var(--i)"/><path d="M11 12l9-1v4l-9 1z" fill="var(--o)"/>`,
+ design:`<path d="M37 3l9 8-20 21-8-7z" fill="var(--i)"/><path d="M16 27l8 8q-3 11-21 9 7-4 5-10 2-6 8-7z" fill="var(--i)"/><path d="M33 12l4 3-9 10-4-3z" fill="var(--o)"/>`,
+ tabletop:`<path d="M24 3l19 11 1 20-19 12L6 35 5 14z" fill="var(--i)"/><path d="M24 13l11 18-22 1z" fill="var(--o)"/>`,
+ maproom:`<path d="M24 3l17 7 5 15-7 15-15 6-15-6-6-15 6-15z" fill="var(--i)"/><path d="M34 14l-6 14-13 7 6-14z" fill="var(--o)"/>`,
+ chat:`<path d="M4 6l40-2-1 29-17 1-10 11v-11l-11-1z" fill="var(--i,#292039)"/><path d="M13 16h6v7h-6zM22 16h6v7h-6zM31 16h6v7h-6z" fill="var(--o,#FFF4DC)"/>`,
+ map:`<path d="M4 9l13-4 14 5 14-4-1 33-13 5-14-5-13 4z" fill="var(--i,#292039)"/><path d="M11 30l6-4 0 5-6 4zM21 24l6 2v5l-6-2zM32 22l6-8 3 3-7 9z" fill="var(--o,#FFF4DC)"/>`,
+ sheet:`<path d="M6 6l19-2 18 3-2 22-16 16L8 30z" fill="var(--i,#292039)"/><path d="M13 17l8-1v6l-7 1zM28 16l8 1-1 6-7-1zM18 29l13-1-6 7z" fill="var(--o,#FFF4DC)"/>`,
+ add:`<path d="M19 6l11 1v12l13 1-1 10H30l-1 13-10-1V30H6V19h13z" fill="var(--i,#292039)"/>`,
+ bar:`<path d="M4 15l41-1v20l-41 1z" fill="var(--i)"/><path d="M9 20h8v9H9zM21 20h8v9h-8zM33 19h7v9h-7z" fill="var(--o)"/>`,
+ wake:`<path d="M24 11l12 4 6 11-5 12-13 5-13-5-5-12 6-11z" fill="var(--i,#292039)"/><path d="M3 15L13 4l5 4L7 18zM46 15L36 4l-5 4 11 10zM10 47l5-7 5 3-4 5zM39 47l-5-7-5 3 4 5z" fill="var(--i,#292039)"/><path d="M22 18h5v8l6 4-3 4-8-5z" fill="var(--o,#FFF4DC)"/>`,
+ cut:`<path d="M11 4l6-1 9 20 9-18 6 2-11 23-5 1-5-1z" fill="var(--i,#292039)"/><path d="M7 32l9-4 6 6-3 10-10 1-5-6zM42 32l-9-4-6 6 3 10 10 1 5-6z" fill="var(--i,#292039)"/><path d="M11 34l5-1 1 5-5 2zM38 34l-5-1-1 5 5 2z" fill="var(--o,#FFF4DC)"/>`,
+ lock:`<path d="M8 21l33-1 1 24-35 1z" fill="var(--i,#292039)"/><path d="M13 22V13q0-10 11-10t12 10v8h-7v-7q0-4-5-4t-4 4v8z" fill="var(--i,#292039)"/><path d="M21 28h7v10h-7z" fill="var(--o,#FFF4DC)"/>`,
+ undo:`<path d="M15 19h14a9 9 0 010 19H19" fill="none" stroke="var(--i,#292039)" stroke-width="6.5"/><path d="M20 7L5 19l15 12z" fill="var(--i,#292039)"/>`,
+ done:`<path d="M6 26l8-7 7 8L37 8l8 7-23 28z" fill="var(--i,#292039)"/>`,
+ night:`<path d="M22 6a20 20 0 1020 27A17 17 0 0122 6z" fill="var(--i,#292039)"/><path d="M35 5l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="var(--o,#FFF4DC)"/>`,
+ full:`<path d="M24 12l11 5 3 11-9 9-12-2-5-11z" fill="var(--i,#292039)"/><path d="M21 2h6v7h-6zM21 41h6v7h-6zM2 21h7v6H2zM41 21h7v6h-7zM6 10l5-4 4 6-4 3zM38 6l5 4-5 5-4-3zM6 39l5-5 4 4-4 5zM38 43l5-4-5-5-4 4z" fill="var(--i,#292039)"/>`,
+ layout:`<path d="M4 5h41v15H4zM4 24h18v21H4zM26 24h19v9H26zM26 37h19v8H26z" fill="var(--i,#292039)"/>`,
+ again:`<path d="M37 15A16 16 0 1040 29" fill="none" stroke="var(--i,#292039)" stroke-width="6.5"/><path d="M44 4l-1 17-15-6z" fill="var(--i,#292039)"/>`,
+ who:`<path d="M16 5l16-1 5 10-4 10H16l-5-9z" fill="var(--i,#292039)"/><path d="M5 45l5-17 29-1 6 18z" fill="var(--i,#292039)"/>`,
+ pocket:`<path d="M5 8l39-1-2 24-18 15L7 32z" fill="var(--i,#292039)"/><path d="M11 15l27-1v5l-27 1z" fill="var(--o,#FFF4DC)"/>`,
+ back:`<path d="M22 6l6 7-9 8 25 0-1 10H19l9 8-6 7L3 26z" fill="var(--i,#292039)"/>`,
+ dreams:`<path d="M15 4l19-1v14l-19 1zM3 31l17-1v15L3 46zM28 30l18 1v14l-18-1z" fill="var(--i,#292039)"/><path d="M22 17h5v6h12v8h-5v-3H15v3h-5v-8h12z" fill="var(--i,#292039)"/>`,
+ sew:`<path d="M39 3l7 7-31 29-10 6 5-11z" fill="var(--i,#292039)"/><path d="M36 9l4 4-6 6-4-4z" fill="var(--o,#FFF4DC)"/><path d="M28 40q8-10 17-4l-3 5q-5-4-9 3z" fill="var(--i,#292039)"/>`};
+const gl=n=>`<svg viewBox="0 0 49 49" aria-hidden="true">${G[n]}</svg>`;
+const X='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="3.5"/></svg>';
+const BACK='<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M15 2L6 11l9 9" fill="none" stroke="currentColor" stroke-width="4.5"/></svg>';
+
+/* ---------- pretend Sleepers ---------- */
+let S;
+const fresh=()=>({
+ sl:{
+  pip:{name:'Pip',tint:'#E9A6B7',status:'working',doing:'Rewriting wake rules in board.md',queue:[],paused:false,
+   plan:[['Read sidebar.md for shared terms',2],['Rewrite wake rules in board.md',1],['Check links across the spec',0]],
+   log:[{w:'you',t:'Take the message board spec. I’m staying in the sidebar doc.'},{w:'them',t:'On it. Each channel will decide who it can wake, then I’ll add notification settings by role.'},{w:'plan'}]},
+  mochi:{name:'Mochi',tint:'#B9A5E0',status:'testing',doing:'Profile isolation, 9 of 22',queue:[],done:9,log:[{w:'you',t:'Can you check that profiles stay separate?'},{w:'them',t:'Yes. I’m running the isolation tests against profiles.md now.'}]},
+  nim:{name:'Nim',tint:'#A9BDF2',status:'idle',doing:'Nothing assigned',queue:[],log:[{w:'them',t:'The sidebar sketches are finished. I’m free when you need me.'}]}},
+ doc:[{k:'h',t:'Wake rules'},{k:'cut',t:'Every message wakes every agent.'},{k:'add',t:'Each channel sets who it can wake.'}],
+ steps:[{k:'write',t:'Idle agents sleep until a rule names them.'},{k:'head',t:'Notifications'},{k:'write',t:'Set these by channel, role, or agent.'},{k:'wait',n:70,label:'Checking links across the spec',plan:2},{k:'ask'}],
+ n:0,hold:40,req:false,act:[['pip','Edited board.md, +1 −1'],['mochi','Running profile isolation tests'],['nim','Finished sidebar sketches']],
+ checks:[true,false],sel:null,take:false,dice:{home:[4,2]}});
+let ctx='home';const d6=()=>1+Math.floor(Math.random()*6),dice=k=>S.dice[k]||(S.dice[k]=[d6(),d6()]);
+const label=s=>s.paused?'Paused in board.md':({working:'Working',testing:'Running tests',needs:'Needs your OK',stopped:'Stopped',idle:'Idle'})[s.status];
+const busy=s=>s.status==='working'||s.status==='testing';
+const act=(w,t)=>{S.act.unshift([w,t]);S.act.length=Math.min(S.act.length,8)};
+const say=(w,t)=>S.sl[w].log.push({w:'them',t});
+const planHit=(i,v)=>{const p=S.sl.pip.plan;if(p[i])p[i][1]=v};
+
+function tick(){
+ const p=S.sl.pip,m=S.sl.mochi;
+ if(p.status==='working'&&!S.take){
+  if(S.hold>0)S.hold--;
+  else{
+   const st=S.steps[0];
+   if(!st){p.status='idle';p.doing='Finished the message board spec'}
+   else if(st.k==='write'){
+    if(!st.ln){st.ln={k:'add',t:'',live:true};S.doc.push(st.ln);S.n=0;p.doing='Writing in board.md'}
+    S.n+=.55;st.ln.t=st.t.slice(0,Math.floor(S.n));
+    if(S.n>=st.t.length){st.ln.live=false;st.ln.t=st.t;act('pip','Edited board.md, +'+S.doc.filter(l=>l.k==='add').length+' −1');next(45)}
+   }else if(st.k==='head'){S.doc.push({k:'h',t:st.t});next(8)}
+   else if(st.k==='wait'){if(st.plan){planHit(1,2);planHit(st.plan,1)}p.doing=st.label;if(--st.n<=0){if(st.plan)planHit(st.plan,2);if(st.item)st.item[1]=2;if(st.say)say('pip',st.say);next(15)}}
+   else if(st.k==='ask'){p.status='needs';p.doing='Waiting to commit board.md';S.req=true;p.log.push({w:'ask'});act('pip','Waiting on approval: git commit');S.steps.shift();flush('pip');if(!quilting)openReq()}
+  }
+ }
+ if(m.status==='testing'&&(tick.c=(tick.c||0)+1)%32===0){
+  m.done++;m.doing=`Profile isolation, ${m.done} of 22`;
+  if(m.done>=22){m.status='idle';m.doing='All 22 tests passed';say('mochi','All 22 isolation tests passed. Nothing leaked between profiles.');act('mochi','22 tests passed')}
+  if(m.done%5===0)flush('mochi');
+ }
+ paint();
+}
+function next(h){S.steps.shift();S.hold=h;flush('pip')}
+function flush(w){const s=S.sl[w];while(s.queue.length){const q=s.queue.shift();deliver(w,q,'Queued, now delivered')}}
+function deliver(w,q,tag){
+ const s=S.sl[w],was=s.status,me=S;
+ s.log.push({w:'you',t:q.t,q:q.q,tag});
+ if(w!=='pip'&&was!=='testing'){s.status='working';s.doing='Reading your message'}
+ if(w==='pip'&&(was==='stopped'||was==='idle')){s.status='working';S.hold=30}
+ if(w==='pip')S.hold=Math.max(S.hold,26);
+ setTimeout(()=>{ if(me!==S)return;
+  if(w==='mochi'&&was==='testing')say(w,'Got it. I’ll keep the run going and pick that up after.');
+  else if(w!=='pip'){say(w,'On it. I’ll start by reading the brief.');s.doing=q.t;setTimeout(()=>{if(me===S&&s.status==='working'){s.status='idle';s.doing='Finished for now';say(w,'Finished. In the real app, my work would show up here.')}},9000)}
+  else{
+   const last=S.doc.filter(l=>l.k==='add'&&!l.live).pop();
+   if(S.take)say(w,'Got it. I’ll start on that once you hand board.md back.');
+   if(/shorter/i.test(q.t)&&last){const ln=S.doc.find(l=>l.t===q.q&&l.k==='add')||last;const SH={'Each channel sets who it can wake.':'Channels choose who they wake.','Idle agents sleep until a rule names them.':'Idle agents wake only when named.','Set these by channel, role, or agent.':'Set by channel, role, or agent.'};ln.t=SH[ln.t]||ln.t;if(!S.take)say(w,'Shorter now. I kept the meaning the same.');act('pip','Shortened a line in board.md')}
+   else if(/why/i.test(q.t)){if(!S.take)say(w,'If every message wakes everyone, idle Sleepers never rest. This way each channel decides.')}
+   else{if(!S.take)say(w,was==='needs'?'Got it. I’ll do that next. I still need your OK to commit.':'Got it. I’ve added that to my plan and I’m doing it next.');const item=['“'+(q.t.length>46?q.t.slice(0,44)+'…':q.t)+'”',1];s.plan.push(item);
+    const at=S.steps[0]&&S.steps[0].ln?1:0;S.steps.splice(at,0,{k:'wait',n:80,label:'Working on your note',item,say:'That’s in. Carrying on.'});}
+  }
+  paint()},1100);
+ act('you','Messaged '+s.name);
+}
+function send(w,mode,box){
+ R=box;const m=q('#msg'),t=m.value.trim(),f=folding();if(!t){m.focus();return}
+ const x={t,q:S.sel!=null&&f?S.doc[S.sel].t:null};
+ if(mode==='queue')S.sl[w].queue.push(x);else deliver(w,x,busy(S.sl[w])?'Steered':'');
+ m.value='';grow(m);if(f){S.sel=null;go('chat-pip')}
+ stick=true;paint()}
+
+/* ---------- home ---------- */
+const PANEL={
+ sleepers:{t:'Sleepers',bg:'var(--mari)',body:(w,h)=>`<div class="sl ${w>(DESK?2:3)&&h>2?'':'small'}">${['pip','mochi','nim'].map(k=>{const s=S.sl[k];return`<button data-go="chat-${k}" class="${s.status==='needs'?'need':''}">${face(k)}<div><b>${s.name}</b><div class="st ${busy(s)?'on':''}">${label(s)}</div><p>${esc(s.doing)}</p></div></button>`}).join('')}</div>`},
+ follow:{t:'board.md',icon:'follow',short:'Pip’s page',bg:'#E9A6B7',rib:'Following Pip',cls:'c-rose',face:'pip',go:'follow-pip',body:(w,h)=>`<div class="live ${h>2?'many':''}">${w>2?`<div class="where">${esc(S.sl.pip.status==='working'?S.sl.pip.doing:label(S.sl.pip))}</div>`:''}${(h>2?S.doc.slice(-Math.max(3,h*2-3)):[S.doc.filter(l=>l.k!=='h').pop()]).map(line).join('')}</div>`},
+ board:{t:'Board',icon:'board',bg:'#A9BDF2',n:1,body:()=>`<div class="list"><div><span>General</span></div><div><span>Decisions</span></div><div><span>Handoffs</span><small class="new">1 new</small></div></div>`},
+ chat:{t:'Chat',icon:'chat',bg:'#A9BDF2'},
+ back:{t:'Back',icon:'back',bg:'#FFF4DC',act:'back',nav:1},
+ hint:{t:'Help',tool:1},cut:{t:'Cut out',icon:'cut',bg:'#FFF4DC',act:'cut',tool:1},lock:{t:'Permissions',icon:'lock',bg:'#FFF4DC',act:'perm',tool:1},undo:{t:'Undo',icon:'undo',bg:'#FFF4DC',act:'undo',tool:1},done:{t:'Leave Lucid Mode',icon:'done',bg:'#E8B25A',act:'doneq',tool:1},
+ night:{t:'Night',icon:'night',bg:'#A9BDF2',act:'night',set:1,stay:1},full:{t:'Full',icon:'full',bg:'#FFF4DC',act:'full',set:1,stay:1},
+ layout:{t:'Reset layouts',icon:'layout',bg:'#B9A5E0',act:'reset',set:1},again:{t:'Restart demo',icon:'again',bg:'#81A5A5',act:'again',set:1},
+ wake:{t:'Wake Up',icon:'wake',bg:'#E8B25A',act:'wake'},
+ who:{t:'Personal',icon:'who',bg:'#FFF4DC',set:1,later:'Switch between profiles such as Personal, Work and School.'},
+ dreams:{t:'Dreams',icon:'dreams',bg:'#A9BDF2',nav:1,body:()=>`<div class="tree sm">${tree()}</div>`},
+ web:{t:'Browser',icon:'web',bg:'#81A5A5',later:'Web pages and running previews, with Sleepers in their own tabs.'},
+ note:{t:'Note',icon:'note',bg:'#B9A5E0',cls:'c-lilac',body:(w,h,k)=>`<div class="notec">${esc(notes[k]||'Nothing here yet.')}</div>`},
+ dice:{t:'Dice',icon:'dice',bg:'#FFF4DC',body:(w,h,k)=>`<div style="display:flex;flex-wrap:wrap;gap:10px;height:100%;align-items:center;justify-content:center;background:var(--cloth)">${dice(k).map(n=>die(n).replace('96px',(w>2&&h>2?92:58)+'px')).join('')}</div>`},
+ draft:{t:'sidebar.md',icon:'doc',bg:'#E8B25A',short:'sidebar.md',rib:'Unsaved',ribc:'m',body:(w,h)=>w>3&&h>4?`<div class="scroll" style="height:100%;padding:18px 24px"><div class="doc">${sidebar()}</div></div>`:`<div class="pad doc mini">${sidebar(true)}</div>`},
+ files:{t:'Files',icon:'files',bg:'#A9BDF2',body:()=>`<div class="list"><div><span>board.md</span><small>Pip</small></div><div><span>sidebar.md</span><small>Unsaved</small></div><div><span>profiles.md</span><small>Mochi</small></div><div><span>design.dream.json</span></div><div><span>host.blood</span></div></div>`},
+ tests:{t:'Tests',icon:'follow',short:'Tests',bg:'#B9A5E0',cls:'c-lilac',face:'mochi',go:'follow-mochi',body:()=>`<div class="pad"><b>${S.sl.mochi.done} of 22 passed</b><div class="meter"><i style="width:${S.sl.mochi.done/22*100}%"></i></div><small style="font-size:14px;color:var(--muted)">Profile isolation</small></div>`},
+ log:{t:'Activity',icon:'log',bg:'#E9A6B7',body:(w,h)=>`<div class="act">${acts(h*2-1)}</div>`},
+ canvas:{t:'Design board',icon:'canvas',short:'Canvas',bg:'#A9BDF2',later:'References and sketches that you and the Sleepers arrange together.',body:()=>`<div class="canvas"><img alt="" src="${ART.icon}" style="left:6%;top:9%;width:36%"><img alt="" src="${ART.star}" style="left:47%;top:14%;width:22%"><img alt="" src="${ART.flower}" style="left:58%;top:46%;width:24%"><div style="left:13%;bottom:8%;background:var(--lilac);color:var(--plum);padding:8px 12px;font-size:14px;width:40%">Try the moon patch in rose</div></div>`},
+ styles:{t:'Styles',icon:'styles',bg:'#E8B25A',later:'Reusable colors, type and creative direction.',body:()=>`<div class="swatch">${['#38366F','#E8B25A','#E9A6B7','#81A5A5','#FFF4DC','#B9A5E0'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`},
+ assets:{t:'Assets',icon:'assets',bg:'#81A5A5',later:'Pictures and icons the project can use.'},
+ map:{t:'Map',icon:'map',bg:'#81A5A5',later:'A map everyone at the table can mark.',body:()=>`<svg viewBox="0 0 8 5" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true"><path d="M0 0h8v5H0z" fill="#81A5A5"/><path d="M0 1h1v1h1v1h2v1h1v1h3V4H6V3H5V2H3V1H2V0H0z" fill="#A9BDF2"/><path d="M5 0h3v2H7V1H5zM0 4h2v1H0z" fill="#5859A6"/><path d="M6 2h1v1H6z" fill="#E8B25A"/><path d="M3.5.2l.5.3v.4h-1V.5z" fill="#292039"/></svg>`},
+ sheet:{t:'Character',icon:'sheet',short:'Sheet',bg:'#E9A6B7',later:'Scores, gear and notes for one character.',body:()=>`<div class="pad"><b>Moth, dream scout</b>${[['Nerve',14],['Luck',11],['Hush',16]].map(([n,v])=>`<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:3px"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`},
+ story:{t:'Campaign notes',icon:'doc',short:'Story',bg:'#FFF4DC',later:'What happened, and what the table still wonders about.',body:()=>`<div class="pad" style="font-size:15px">The lighthouse blinks in a pattern. Moth thinks it is counting us.</div>`},
+ add:{t:'Add',icon:'add',bg:'var(--peri)',fixed:1,later:'Pick a Dream to place on this Bed, or load one you saved.'}};
+const acts=n=>S.act.slice(0,n).map(([w,t])=>`<div>${w==='you'?'<span style="width:28px;height:22px;background:var(--peri);flex:none"></span>':face(w)}<span>${esc(t)}</span></div>`).join('');
+const line=l=>!l?'':l.k==='h'?`<h3 style="color:var(--heading);font-size:17px;padding:4px 4px 0">${esc(l.t)}</h3>`:`<div class="ln ${l.k}"><i>${l.k==='cut'?'−':'+'}</i><span>${esc(l.t)}${l.live?'<b class="caret"></b>':''}</span></div>`;
+const sidebar=m=>`<h1>Sidebar</h1><p>Every task gets its own agent and its own chat. Group chats by <b>role</b>, then by <em>what needs you</em>.</p><h3>Order</h3><ul><li>Waiting and unread chats sort first.</li><li>Idle agents stay visible, but dimmed.</li><li>Dragging a chat out opens it in its own tile.</li></ul>${m?'':`<h3>Still to decide</h3>${['Show each Sleeper’s status under its name','Where finished chats go'].map((t,i)=>`<button class="check" role="checkbox" aria-checked="${S.checks[i]}" data-check="${i}"><i></i><span>${t}</span></button>`).join('')}`}`;
+/* Each Dream brings its own suggested phone layout. What the user changes is saved on top of it. */
+/* Layouts are written in whole squares and stored in half squares. H writes half squares directly. */
+const H=(c,r,w,h)=>({c,r,w,h}),T=(c,r,w,h,pattern)=>({...H(2*c-1,2*r-1,2*w,2*h),...(pattern?{pattern}:{})});
+/* Two kinds of Dream. A page fills the quilt. A menu opens as a small quilt beside its tile.
+   Settings is an ordinary menu. Even Wake Up can leave it, because its shortcuts always work. */
+const MENU={kind:'menu'};
+/* A Dream's identity: a name, an icon and a cloth. The layout is what it opens into. */
+const DREAMS={
+ bar:{name:'Bar',cloth:'#81A5A5',phone:{'dream-home':H(1,1,2,1),'dream-implement':H(3,1,2,1),'dream-design':H(5,1,2,1),back:H(7,1,1,1),'dream-pocket':H(8,1,1,1)},
+  desk:{back:H(1,1,2,1),'dream-home':H(3,1,4,1),'dream-implement':H(7,1,4,1),'dream-design':H(11,1,4,1),dreams:H(15,1,4,1),web:H(19,1,1,1),note:H(20,1,1,1),'dream-pocket':H(29,1,2,1),'dream-sewing':H(31,1,2,1)}},
+ settings:{...MENU,name:'Settings',cloth:'#81A5A5',grid:[6,5],all:{night:H(1,1,3,1),full:H(4,1,3,1),'dream-sewing':H(1,2,3,2),layout:H(4,2,3,1),again:H(4,3,3,1),who:H(1,4,6,1),wake:H(1,5,6,1)}},
+ sewing:{...MENU,name:'Lucid Mode',short:'Lucid',icon:'sew',cloth:'#E9A6B7',grid:[7,1],all:{hint:H(1,1,3,1),cut:H(4,1,1,1),lock:H(5,1,1,1),undo:H(6,1,1,1),done:H(7,1,1,1)}},
+ pocket:{...MENU,name:'Pocket',cloth:'#E8B25A',grid:[6,4],all:{dreams:H(1,1,6,2),web:H(1,3,2,2),dice:H(3,3,2,2),note:H(5,3,2,1),'dream-sewing':H(5,4,2,1)}},
+ home:{name:'Home',cloth:'#A9BDF2',phone:{sleepers:T(1,1,4,3),follow:T(1,4,4,2),board:T(1,6,2,2),web:T(3,6,1,1),'dream-tabletop':T(4,6,1,1),note:T(3,7,1,1),dice:T(4,7,1,1)},
+  desk:{sleepers:T(1,1,3,4),board:T(1,5,3,2),web:T(1,7,1,1),note:T(2,7,1,1),dice:T(3,7,1,1),add:T(1,8,1,1),d1:T(2,8,1,1,'star'),d2:T(3,8,1,1,'moon'),follow:T(4,1,6,5),log:T(4,6,6,3),files:T(10,1,3,4),'dream-tabletop':T(10,5,3,4),chat:T(13,1,4,8)}},
+ implement:{name:'Implement',cloth:'#E8B25A',phone:{draft:T(1,1,4,3),files:T(1,4,2,2),tests:T(3,4,2,2),log:T(1,6,4,2)},seam:2,
+  desk:{files:T(1,1,2,5),tests:T(1,6,2,2),d1:T(1,8,1,1,'star'),d2:T(2,8,1,1,'flower'),draft:T(3,1,5,6),follow:T(8,1,5,6),log:T(3,7,5,2),board:T(8,7,3,2),note:T(11,7,2,2),chat:T(13,1,4,8)}},
+ design:{name:'Design',cloth:'#E9A6B7',phone:{canvas:T(1,1,4,3),styles:T(1,4,2,2),assets:T(3,4,1,1),add:T(4,4,1,1),'dream-sewing':T(3,5,1,1),d3:T(4,5,1,1,'moon')},
+  desk:{canvas:T(1,1,9,8),styles:T(10,1,3,3),assets:T(10,4,1,1),web:T(11,4,1,1),d2:T(12,4,1,1,'pinwheel'),note:T(10,5,3,2),files:T(10,7,3,2),chat:T(13,1,4,8)}},
+ tabletop:{name:'Tabletop',cloth:'#B9A5E0',phone:{map:T(1,1,4,3),dice:T(1,4,2,2),sheet:T(3,4,2,2),story:T(1,6,3,2),d4:T(4,6,1,1,'star'),'dream-maproom':T(4,7,1,1)},
+  desk:{map:T(1,1,9,6),story:T(1,7,6,2),'dream-maproom':T(7,7,3,2),dice:T(10,1,3,3),sheet:T(10,4,3,3),d4:T(10,7,1,1,'star'),d5:T(11,7,1,1,'moon'),chat:T(13,1,4,8)}},
+ maproom:{name:'Map room',cloth:'#E8B25A',phone:{map:T(1,1,4,3),canvas:T(1,4,4,2),assets:T(1,6,1,1),styles:T(2,6,1,1),note:T(3,6,1,1),d6:T(4,6,1,1,'flower')},
+  desk:{map:T(1,1,8,8),canvas:T(9,1,5,5),styles:T(9,6,3,3),note:T(12,6,2,2),assets:T(14,1,1,1),web:T(15,1,1,1),d6:T(16,1,1,1,'flower')}}};
+for(const k in DREAMS)PANEL['dream-'+k]={t:DREAMS[k].name,short:DREAMS[k].short,icon:DREAMS[k].icon||k,bg:DREAMS[k].cloth,dream:k,menu:DREAMS[k].kind==='menu',body:()=>picture(k)};
+const dims=k=>k==='bar'?[COLS*2,1]:DREAMS[k].grid||[COLS*2,ROWS*2];
+const engine=(COLS,ROWS)=>(()=>{
+// Sleepover tile grid: reference implementation.
+// Pure functions with no UI. Port these rules; the language does not matter.
+//
+// A layout is { tiles, seams }.
+//   tiles: { [id]: { c, r, w, h, pattern? } }   1-based column and row, size in squares
+//   seams: { [edge]: 1 }   'h:row:col' runs under a row, 'v:col:row' runs to the right of a column
+// Every operation returns a new layout, or null when the change does not fit.
+
+const SQUARE = 90; // pixels in the prototype
+
+// Smallest size for each tile. Anything not listed can shrink to 1 by 1.
+const SMALLEST = { sleepers: [4, 4] };
+// Tiles the user can add and cut out, with the size they would like.
+const PREFERRED = { live: [5, 6], mochiF: [5, 6], nimF: [5, 3], web: [6, 6], dice: [2, 2], note: [2, 2] };
+// Opened files use ids that start with 'f_'.
+const isFile = (id) => id.startsWith('f_');
+const smallest = (id) => (isFile(id) ? [3, 2] : SMALLEST[id] || [1, 1]);
+const preferred = (id) => PREFERRED[id] || (isFile(id) ? [5, 6] : null);
+
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const isPattern = (t) => t.pattern !== undefined;
+const place = (tile, R) => ({ ...tile, c: R.c, r: R.r, w: R.w, h: R.h });
+const overlaps = (a, b) => a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h;
+
+// True when a rectangle would straddle a seam or cover the reserved top-right square.
+function blocked(seams, R) {
+  for (let c = R.c; c < R.c + R.w; c++) for (let r = R.r; r < R.r + R.h; r++) {
+    if (r < R.r + R.h - 1 && seams[`h:${r}:${c}`]) return true;
+    if (c < R.c + R.w - 1 && seams[`v:${c}:${r}`]) return true;
+  }
+  return false;
+}
+const fits = (seams, id, R) => R.w >= smallest(id)[0] && R.h >= smallest(id)[1] && !blocked(seams, R);
+
+// Put a tile at T and make room. Patterns give way. Other tiles shrink, or move to the nearest space that suits them.
+function settle({ tiles, seams }, id, T) {
+  if (blocked(seams, T)) return null;
+  const out = { ...tiles, [id]: place(tiles[id] || {}, T) };
+  const homeless = [];
+  for (const k of Object.keys(tiles)) {
+    const B = tiles[k];
+    if (k === id || !overlaps(B, T)) continue;
+    if (isPattern(B)) { delete out[k]; continue; }
+    const left = [
+      { c: B.c, r: B.r, w: T.c - B.c, h: B.h }, { c: T.c + T.w, r: B.r, w: B.c + B.w - T.c - T.w, h: B.h },
+      { c: B.c, r: B.r, w: B.w, h: T.r - B.r }, { c: B.c, r: T.r + T.h, w: B.w, h: B.r + B.h - T.r - T.h }
+    ].filter((R) => fits(seams, k, R)).sort((x, y) => y.w * y.h - x.w * x.h);
+    if (left.length) out[k] = place(B, left[0]); else { delete out[k]; homeless.push(k); }
+  }
+  for (const k of homeless) {
+    const B = tiles[k], [mw, mh] = smallest(k);
+    let best = null;
+    for (let w = B.w; w >= mw; w--) for (let h = B.h; h >= mh; h--) for (let r = 1; r + h - 1 <= ROWS; r++) for (let c = 1; c + w - 1 <= COLS; c++) {
+      const R = { c, r, w, h };
+      if (blocked(seams, R) || Object.keys(out).some((x) => !isPattern(out[x]) && overlaps(out[x], R))) continue;
+      const score = (B.w * B.h - w * h) * 3 + Math.abs(c - B.c) + Math.abs(r - B.r);
+      if (!best || score < best.score) best = { score, R };
+    }
+    if (!best) return null;
+    out[k] = place(B, best.R);
+    for (const x of Object.keys(out)) if (isPattern(out[x]) && overlaps(out[x], out[k])) delete out[x];
+  }
+  return { tiles: out, seams };
+}
+
+// Drag from the middle of a tile. dc and dr are whole squares; pointer is the square under the pointer.
+// Landing on another tile swaps the two when both fit. Otherwise the tile moves and the others make room.
+function move(layout, id, dc, dr, pointer) {
+  const { tiles, seams } = layout, A = tiles[id];
+  if (pointer) {
+    const over = Object.keys(tiles).find((k) => overlaps(tiles[k], { ...pointer, w: 1, h: 1 }));
+    if (over === id) return layout;
+    if (over && fits(seams, id, tiles[over]) && fits(seams, over, A)) return { seams, tiles: { ...tiles, [id]: place(A, tiles[over]), [over]: place(tiles[over], A) } };
+  }
+  return settle(layout, id, { c: clamp(A.c + dc, 1, COLS + 1 - A.w), r: clamp(A.r + dr, 1, ROWS + 1 - A.h), w: A.w, h: A.h });
+}
+
+// Pull an edge ('l', 'r', 't', 'b') or a corner such as 'br'.
+// Pulling one edge inward also brings along the neighbors that line up with it, so no gap opens.
+function pull(layout, id, edge, dc, dr) {
+  const { tiles, seams } = layout, A = tiles[id], [mw, mh] = smallest(id);
+  let L = A.c, R = A.c + A.w, T = A.r, B = A.r + A.h;
+  if (edge.includes('l')) L = clamp(L + dc, 1, R - mw);
+  if (edge.includes('r')) R = clamp(R + dc, L + mw, COLS + 1);
+  if (edge.includes('t')) T = clamp(T + dr, 1, B - mh);
+  if (edge.includes('b')) B = clamp(B + dr, T + mh, ROWS + 1);
+  const next = settle(layout, id, { c: L, r: T, w: R - L, h: B - T });
+  if (!next || edge.length !== 1) return next;
+  const n = { l: L - A.c, r: A.c + A.w - R, t: T - A.r, b: A.r + A.h - B }[edge];
+  if (n <= 0) return next;
+  const touches = { l: (X) => X.c + X.w === A.c, r: (X) => X.c === A.c + A.w, t: (X) => X.r + X.h === A.r, b: (X) => X.r === A.r + A.h }[edge];
+  const sideways = edge === 'l' || edge === 'r';
+  const near = Object.keys(tiles).filter((k) => k !== id && touches(tiles[k]) && (sideways ? tiles[k].r >= A.r && tiles[k].r + tiles[k].h <= A.r + A.h : tiles[k].c >= A.c && tiles[k].c + tiles[k].w <= A.c + A.w));
+  if (near.reduce((sum, k) => sum + (sideways ? tiles[k].h : tiles[k].w), 0) !== (sideways ? A.h : A.w)) return next;
+  const grown = near.map((k) => { const X = tiles[k]; return { l: { ...X, w: X.w + n }, r: { ...X, c: X.c - n, w: X.w + n }, t: { ...X, h: X.h + n }, b: { ...X, r: X.r - n, h: X.h + n } }[edge]; });
+  if (!grown.some((R2) => blocked(seams, R2))) near.forEach((k, i) => { next.tiles[k] = grown[i]; });
+  return next;
+}
+
+// Rules every saved layout must satisfy. Returns a list of problems.
+function check({ tiles, seams }) {
+  const bad = [], ids = Object.keys(tiles);
+  ids.forEach((a, i) => {
+    const A = tiles[a], [mw, mh] = smallest(a);
+    if (A.c < 1 || A.r < 1 || A.c + A.w - 1 > COLS || A.r + A.h - 1 > ROWS) bad.push(`${a} leaves the grid`);
+    if (A.w < mw || A.h < mh) bad.push(`${a} is too small`);
+    if (blocked(seams, A)) bad.push(`${a} crosses a seam or covers the corner`);
+    ids.slice(i + 1).forEach((b) => { if (overlaps(A, tiles[b])) bad.push(`${a} overlaps ${b}`); });
+  });
+  return bad;
+}
+
+return{settle,blocked,move,pull,check,smallest,overlaps}})();
+const ENG={},eng=k=>{const d=dims(k);return ENG[d]||(ENG[d]=engine(...d))},E=engine(1,1),isMenu=k=>!!k&&DREAMS[k].kind==='menu';
+const PLAN=DESK?'desk':'phone';
+const seamsOf=d=>DESK&&d.seam?Object.fromEntries(Array.from({length:ROWS*2},(_,i)=>[`v:${d.seam*2}:${i+1}`,1])):{};
+/* p holds what each Dream prefers. A single tile's own answer is stored on the tile, so it travels with it. */
+const suggested=()=>({p:{tabletop:{edit:'allow'},maproom:{edit:'ask'}},d:Object.fromEntries(Object.entries(DREAMS).map(([k,d])=>[k,{tiles:JSON.parse(JSON.stringify(d.all||d[PLAN])),seams:seamsOf(d)}]))});
+let Q=store.get('q8-'+PLAN,null),notes=store.get('notes',{home:'Ask Mochi if profiles sync to the phone yet.',implement:'Sidebar first, then the board.',maproom:'The lighthouse needs a door.'}),quilting=false,pageNo=0,inDream=null,trail=[],chatWith='pip',pick=null,undo=[];
+try{if(!Q.p)throw 0;if(!Q.d.bar.tiles['dream-home']||Object.keys(DREAMS).some(k=>eng(k).check(Q.d[k]).length||Object.keys(Q.d[k].tiles).some(i=>!PANEL[i]&&!Q.d[k].tiles[i].pattern)))throw 0}catch(e){Q=suggested()}
+/* The pages, left to right, are the Dreams in the bar. */
+const inBar=()=>Object.entries(Q.d.bar.tiles).filter(([i])=>PANEL[i]&&PANEL[i].dream&&!PANEL[i].menu).sort((a,b)=>a[1].c-b[1].c).map(([i])=>PANEL[i].dream);
+let order=inBar(),surf=null;
+const save=()=>store.set('q8-'+PLAN,Q);
+const here=()=>inDream||order[pageNo];
+/* Every page Dream, nested as it is sewn. Menus are looked through, not listed. */
+const tree=()=>{const o=[],seen={},w=(k,n)=>Object.entries(Q.d[k].tiles).sort((a,b)=>a[1].r-b[1].r||a[1].c-b[1].c).forEach(([i])=>{const d=PANEL[i]&&PANEL[i].dream;if(!d||seen[d])return;seen[d]=1;if(!isMenu(d))o.push(`<button data-go="dream-${d}" style="padding-left:${16+n*28}px">${gl(PANEL[i].icon)}<span>${DREAMS[d].name}</span>${d===here()?'<small>You are here</small>':''}</button>`);w(d,isMenu(d)?n:n+1)});w('bar',0);w('settings',0);return o.join('')};
+const holds=(a,b)=>a===b||Object.keys(Q.d[a].tiles).some(k=>PANEL[k]&&PANEL[k].dream&&holds(PANEL[k].dream,b));
+/* The way down to a Dream, from its page in the bar. Each Dream lives in one place, so there is one way. */
+function pathTo(k){const walk=(a,p)=>{for(const i in Q.d[a].tiles){const d=PANEL[i]&&PANEL[i].dream;if(!d||p.includes(d))continue;if(d===k)return[...p,d];const f=walk(d,[...p,d]);if(f)return f}};return walk('bar',[])||walk('settings',['settings'])||[k]}
+const qel=k=>$(`.quilt[data-dream="${k}"]`);
+/* A Dream's tile, when it has room, shows a picture of the quilt inside. */
+const picture=k=>{const l=Q.d[k],[C,W]=dims(k);return`<svg viewBox="0 0 ${C*10} ${W*10}" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h${C*10}v${W*10}H0z" fill="#38366F"/>${Object.entries(l.tiles).map(([k,t])=>`<rect x="${(t.c-1)*10+.3}" y="${(t.r-1)*10+.3}" width="${t.w*10-.6}" height="${t.h*10-.6}" fill="${t.pattern?'#5859A6':(PANEL[k].bg||'#E9A6B7').replace('var(--peri)','#A9BDF2').replace('var(--mari)','#E8B25A')}"/>`).join('')}</svg>`};
+/* Redraw one page in place, so a finger that is holding a tile never loses it. */
+function lay(pi){
+ const q=qel(pi);if(!q)return;const tiles=Q.d[pi].tiles,ids=Object.keys(tiles);
+ [...q.children].forEach(e=>tiles[e.dataset.id]||e.remove());
+ const bar=pi==='bar',sm=Object.keys(Q.d[pi].seams),sc=sm.length?+sm[0].split(':')[1]:0;{const[C,W]=dims(pi);q.style.setProperty('--cols',C);q.style.setProperty('--rows',W)}
+ let prev=null;
+ ids.forEach(id=>{const t=tiles[id],p=PANEL[id];let e=[...q.children].find(x=>x.dataset.id===id);
+  if(!e){e=document.createElement('div');e.dataset.id=id;q.append(e)}
+  e.style.gridArea=`${t.r}/${t.c}/span ${t.h}/span ${t.w}`;
+  const size=t.w+'x'+t.h+(id==='chat'?chatWith:'');
+  if(e.dataset.size!==size){e.dataset.size=size;
+   if(t.pattern){e.className='tile deco';e.innerHTML=`<img alt="" src="${ART[t.pattern]}">`}
+   else{const talk=id==='chat',app=t.w<4||t.h<3||(!p.body&&!talk),alt=false;
+    const still=id==='sleepers'||(talk&&!app);e.tabIndex=still?-1:0;if(!still)e.setAttribute('role','button');else e.removeAttribute('role');e.setAttribute('aria-label',(p.short||p.t)+(p.n?`, ${p.n} new`:''));
+    e.style.setProperty('--c',p.bg);e.className=`tile ${p.dream?'dream':''} ${app?'app':''} ${!app?'':t.w===1?'tiny':t.h===1?'slim':t.h===2&&t.w>2?'wide':t.w>2?'big':''} ${alt?'alt':''} ${app?'':p.cls||''}`;e.style.background=app&&!bar?p.bg:'';if(p.dream)e.setAttribute('aria-label',p.t+' Dream');
+    e.innerHTML=(id==='hint'?`<p role="status" id="why">${said}</p>`:app?`${p.face?`<img alt="" src="${ART[p.face]}" style="width:52%;max-width:54px">`:gl(p.icon)}<span class="g">${p.short||p.t}</span>${p.n?`<em>${p.n}</em>`:''}`
+     :talk?`<div class="chatbox" data-chat="${chatWith}">${view('chat-'+chatWith)}</div>`:`<header>${p.dream?gl(p.icon):p.face?face(p.face):''}<h2>${p.t}</h2>${p.rib&&t.w>4?`<span class="rib ${p.ribc||''}">${p.rib}</span>`:''}</header><div class="body" data-w="${id}" data-x="${t.w/2}" data-y="${t.h/2}"></div>`)}
+   if(id==='hint')e.className='tile hint';
+   e.insertAdjacentHTML('beforeend','<span class="grip"><i></i><i></i><i></i><i></i></span>')}
+  e.classList.toggle('gapl',sc>0&&t.c===sc+1);e.classList.toggle('gapr',sc>0&&t.c+t.w-1===sc);
+  e.classList.toggle('pick',quilting&&pick===id&&(surf||here())===pi)});
+ /* neighbors never share a shade */
+ const big=ids.filter(i=>!tiles[i].pattern&&tiles[i].w>3&&tiles[i].h>2).sort((a,b)=>tiles[a].r-tiles[b].r||tiles[a].c-tiles[b].c),tone={};
+ big.forEach((i,n)=>{const t=tiles[i],near=big.slice(0,n).filter(j=>{const u=tiles[j];return E.overlaps({c:t.c-1,r:t.r,w:t.w+2,h:t.h},u)||E.overlaps({c:t.c,r:t.r-1,w:t.w,h:t.h+2},u)}).sort((a,b)=>(tiles[b].r===t.r)-(tiles[a].r===t.r));tone[i]=near.length?!tone[near[0]]:false;[...q.children].find(x=>x.dataset.id===i).classList.toggle('alt',tone[i])});
+ if(sc){const v=document.createElement('div');v.className='vs';v.style.cssText=`left:${sc/COLS/2*100}%;top:0;bottom:0`;q.append(v)}
+}
+/* The bar is a Dream too: a quilt one row tall that stays on screen. */
+const quiltEl=k=>`<section class="page" aria-label="${DREAMS[k].name}"><div class="quilt" data-dream="${k}"></div></section>`;
+function buildHome(keep){
+ const k=keep||order[pageNo];order=inBar();pageNo=Math.max(0,order.indexOf(order.includes(k)?k:'home'));
+ $('#pages').innerHTML=order.map((k,i)=>(i?'<div class="vseam" aria-hidden="true"></div>':'')+quiltEl(k)).join('');
+ if(!$('#nav .quilt')){$('#nav').innerHTML='<div class="quilt" data-dream="bar"></div>';$('#sew').innerHTML='<div class="quilt" data-dream="sewing"></div>'}
+ lay('sewing');
+ order.forEach(k=>lay(k));lay('bar');jump();mark();paint()}
+/* The bar is exactly half a square tall. */
+function fit(){const p=$('#phone'),top=$('#top').offsetHeight;p.style.setProperty('--bar',Math.max(40,Math.round((p.clientHeight-top-28)/(ROWS*2+1)))+'px')}
+addEventListener('resize',()=>{fit();jump()});
+const jump=()=>{const e=$('#pages');e.scrollLeft=pageNo*(e.clientWidth+14)};
+function mark(){awake();const lit=root.dataset.light;$$('#menu .tile').forEach(b=>/^(night|full)$/.test(b.dataset.id)&&b.setAttribute('aria-pressed',b.dataset.id===lit));const ud=$('#sew [data-id=undo]');ud&&ud.classList.toggle('idle',!undo.length);$$('#nav .tile').forEach(b=>{b.dataset.id==='dream-'+order[pageNo]?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ const has=!!Q.d[here()].tiles.sleepers;
+ $('#brand').classList.toggle('off',!DESK&&(quilting||!has));$('#sleep').classList.toggle('off',quilting||has);$('#sew').classList.toggle('off',!quilting)}
+$('#pages').addEventListener('scroll',()=>{const e=$('#pages'),n=Math.round(e.scrollLeft/(e.clientWidth+14));cancelHold();if(n!==pageNo){pageNo=n;mark()}},{passive:true});
+const toPage=i=>{const e=$('#pages');e.scrollTo({left:i*(e.clientWidth+14),behavior:calm?'auto':'smooth'})};
+
+/* ---------- painting ---------- */
+let route='home',stick=true,R=null;
+const q=s=>R.querySelector(s),rootOf=el=>el.closest('.chatbox')||$('#app'),folding=()=>route==='follow-pip'&&R.id==='app';
+const ICN=['<path d="M7 2a5 5 0 100 10A5 5 0 007 2z" fill="none" stroke="var(--accent)" stroke-width="2"/>','<path d="M7 1a6 6 0 100 12A6 6 0 007 1z" fill="var(--accent)"/>','<path d="M1 7l4 4 8-9" fill="none" stroke="var(--accent)" stroke-width="3"/>'];
+function paint(){
+ if(route==='home'||DESK){$$('[data-w]').forEach(b=>set(b,PANEL[b.dataset.w].body(+b.dataset.x,+b.dataset.y,b.closest('.quilt').dataset.dream)))
+  set($('#sleep'),['pip','mochi','nim'].map(k=>{const s=S.sl[k],n=s.status==='needs';return`<button data-go="chat-${k}" class="${n?'need':''}" style="background:${n?'var(--mari)':s.tint}">${face(k)}<b>${s.name}</b><small>${s.paused?'Paused':label(s)}</small></button>`}).join(''))}
+ const b=$('#badge');b.hidden=!S.req;b.textContent='1';$('#corner').setAttribute('aria-label','Settings'+(S.req?', 1 request waiting':''));
+ if(route==='home'||DESK)$$('.chatbox').forEach(b=>{if(b.dataset.chat===chatWith)paintChat(chatWith,b)});
+ if(route.startsWith('chat-'))paintChat(route.slice(5),$('#app'));
+ else if(route==='follow-pip')paintFollow();
+ else if(route==='follow-mochi'){set($('#app #st'),label(S.sl.mochi));set($('#app #scr'),mochiPage())}
+ else if(route==='log')set($('#app #scr'),`<div class="act" style="padding:18px;gap:16px">${acts(8)}</div>`);
+}
+const head=(t,o={})=>`<header class="ah ${o.c||''}"><button class="back" data-do="back" aria-label="${DESK?'Close':'Back to the Bed'}">${DESK?X:BACK}</button><div class="me">${o.f?face(o.f):''}<div><h1>${t}</h1>${o.st!=null?`<div class="st" id="st">${o.st}</div>`:''}</div></div>${o.extra||''}</header>`;
+const composer=w=>`<div class="comp"><div id="qs"></div><div id="chips"></div><textarea id="msg" rows="1" data-w1="${w}"></textarea><div class="btns" id="btns"></div></div>`;
+function paintComp(w){
+ const s=S.sl[w];
+ set(q('#qs'),s.queue.map((q,i)=>`<div class="q"><span>Waiting: ${esc(q.t)}</span><button data-now="${i}">Steer now</button><button data-drop="${i}" aria-label="Remove waiting message">Remove</button></div>`).join(''));
+ const ph=S.sel!=null&&folding()?'Comment on this line':s.status==='stopped'?`Tell ${s.name} what to do next`:`Message ${s.name}`;if(q('#msg').placeholder!==ph){q('#msg').placeholder=ph;q('#msg').setAttribute('aria-label',ph)}
+ set(q('#btns'),busy(s)?`<button class="btn m" data-send="steer">Steer</button><button class="btn" data-send="queue">Queue</button>${folding()?'<button class="btn" style="margin-left:auto" data-do="take">Take over</button>':'<button class="btn s" data-do="stop">Interrupt</button>'}`:`<button class="btn m" data-send="steer">${s.status==='needs'?'Reply':'Send'}</button>${folding()?'<button class="btn" style="margin-left:auto" data-do="take">Take over</button>':''}`);
+}
+function paintChat(w,root){
+ R=root;
+ const s=S.sl[w];set(q('#st'),label(s));
+ const peek=q('#peek');
+ if(w==='pip')set(peek,`<b>board.md</b><span>${esc((S.doc.filter(l=>l.k!=='h').pop()||{}).t||'')}</span><u>Follow</u>`);
+ if(w==='mochi')set(peek,`<b>Tests</b><span>${s.done} of 22 passed</span><u>Follow</u>`);
+ const scr=q('#scr');const near=scr.scrollHeight-scr.scrollTop-scr.clientHeight<60;
+ const planAt=s.log.map(m=>m.w).lastIndexOf('plan');
+ set(scr.firstElementChild,`<div class="sys">These Sleepers are pretending. Their replies are scripted.</div>`+s.log.map((m,i)=>m.w==='you'?`<div class="you">${m.q?`<q>${esc(m.q)}</q>`:''}${esc(m.t)}${m.tag?`<small>${m.tag}</small>`:''}</div>`:m.w==='them'?`<div class="them">${esc(m.t)}</div>`:m.w==='sys'?`<div class="sys">${esc(m.t)}</div>`:m.w==='plan'?(i===planAt?`<div class="plan"><b>Plan</b>${s.plan.map(([t,v])=>`<div><svg viewBox="0 0 14 14" role="img" aria-label="${['To do','Doing','Done'][v]}">${ICN[v]}</svg><span>${esc(t)}</span></div>`).join('')}</div>`:''):S.req?`<button class="ask" data-do="req"><span class="g">I need your OK</span>To commit board.md to my worktree. <u>See the request</u></button>`:'').join(''));
+ set(q('#chips'),w==='pip'&&busy(s)&&!s.queue.length?'<div class="chips"><button data-chip="Make it shorter">Make it shorter</button><button data-chip="Why this?">Why this?</button></div>':'');
+ paintComp(w);
+ if(near||stick){scr.scrollTop=scr.scrollHeight;stick=false}
+}
+function paintFollow(){
+ R=$('#app');
+ const p=S.sl.pip;p.paused=S.take;set(q('#st'),S.take?'You have control':label(p));
+ const d=$('#fd');
+ if(!S.take)set(d,S.doc.map((l,i)=>l.k==='h'?`<h3>${esc(l.t)}</h3>`:`<button class="ln ${l.k} ${S.sel===i?'sel':''}" data-ln="${i}" aria-pressed="${S.sel===i}"><i>${l.k==='cut'?'−':'+'}</i><span>${esc(l.t)}${l.live?'<b class="caret"></b>':''}</span></button>`).join(''));
+ $('#fcomp').hidden=S.sel==null||S.take;
+ set($('#fover'),S.take?'<div class="over"><span>Pip is paused on this page.</span><button class="btn" data-do="resume">Resume Pip</button></div>':S.sel==null?'<div class="over h"><span>Tap a line to comment. Double-tap to take over.</span></div>':'');
+ if(S.sel!=null&&!S.take)paintComp('pip');
+}
+const mochiPage=()=>{const m=S.sl.mochi,T=['Chats stay in their profile','Memories stay in their profile','Accounts stay in their profile','Skills stay in their profile','Shared items appear in both','Switching keeps tasks running'];return`<div class="page-doc doc"><h1>Profile isolation</h1><p><b>${m.done} of 22 passed</b></p><div class="meter"><i style="width:${m.done/22*100}%"></i></div>${T.map((t,i)=>{const ok=m.done>=i*3+4;return`<div class="ln ${ok?'add':''}" style="width:auto"><i>${ok?'✓':''}</i><span>${t}${ok?'':', waiting'}</span></div>`}).join('')}</div>`};
+const grow=t=>{if(t){t.style.height='48px';t.style.height=Math.min(130,t.scrollHeight+4)+'px'}};
+
+const FILES=[['board.md','Pip is editing','follow-pip'],['sidebar.md','Unsaved','draft'],['profiles.md','Mochi is testing','follow-mochi'],['design.dream.json','','file'],['host.blood','','file']];
+function view(r){
+ const[a,w]=r.split('-');
+ if(a==='chat'&&S.sl[w]){stick=true;return head(S.sl[w].name,{f:w,st:'',extra:['pip','mochi','nim'].filter(k=>k!==w).map(k=>`<button class="other" data-go="chat-${k}" aria-label="Switch to ${S.sl[k].name}">${face(k)}</button>`).join('')})+(w==='nim'?'':`<button class="peek ${w==='mochi'?'l':''}" id="peek" data-go="follow-${w}"></button>`)+`<div class="scroll" id="scr"><div class="msgs" aria-live="polite"></div></div>`+composer(w)}
+ if(r==='follow-pip')return head('board.md',{f:'pip',c:'rose',st:'',extra:'<button class="btn" data-go="chat-pip">Chat</button>'})+`<div style="flex:1;min-height:0;position:relative;display:flex"><div class="scroll" style="flex:1" id="scr"><div class="page-doc doc stitch"><h1>Message board</h1><div id="fd"></div></div></div><div id="fover"></div></div><div id="fcomp" hidden>${composer('pip')}</div>`;
+ if(r==='follow-mochi')return head('profiles.md',{f:'mochi',c:'lilac',st:'',extra:'<button class="btn" data-go="chat-mochi">Chat</button>'})+'<div class="scroll" id="scr"></div>';
+ if(r==='draft')return head('sidebar.md',{st:'Unsaved draft'})+`<div class="scroll"><div class="page-doc doc">${sidebar()}</div></div>`;
+ if(r==='dreams')return head('Dreams')+`<div class="scroll tree">${tree()}</div>`;
+ if(r==='files')return head('Files')+`<div class="scroll">${FILES.map(f=>`<button class="row" data-go="${f[2]}"><span>${f[0]}</span><small>${f[1]}</small></button>`).join('')}</div>`;
+ if(r==='log')return head('Activity')+'<div class="scroll" id="scr"></div>';
+ if(r==='board')return head('Board')+`<div class="scroll">${[['General',''],['Decisions',''],['Handoffs','1 new']].map(c=>`<div class="row"><span>${c[0]}</span><small>${c[1]}</small></div>`).join('')}<div class="later"><p>Conversations are still to design, so these channels don’t open yet.</p></div></div>`;
+ if(r==='note')return head('Note',{c:'lilac',st:'In '+DREAMS[ctx].name})+`<textarea id="note" aria-label="Note" style="flex:1;background:#F1EAFB;color:#292039;padding:20px;font-size:17px;resize:none">${esc(notes[ctx]||'')}</textarea>`;
+ if(r==='dice')return head('Dice',{st:'In '+DREAMS[ctx].name})+`<div class="later" style="justify-items:center;width:100%"><div style="display:flex;gap:16px" id="dd" aria-live="polite"></div><button class="btn m" data-do="roll" style="margin-top:12px">Roll two dice</button></div>`;
+ if(r==='file')return head('File')+`<div class="later">${gl('doc')}<h3>Not drawn yet</h3><p>Reading and editing comes in a later pass.</p></div>`;
+ const p=PANEL[r];if(p&&p.later)return head(p.t)+`<div class="later"><div style="background:${p.bg};padding:16px;line-height:0">${gl(p.icon)}</div><h3>Not drawn yet</h3><p>${p.later}</p><p>This pass covers home, chat and steering.</p></div>`;
+ return null}
+const die=n=>`<svg viewBox="0 0 30 30" role="img" aria-label="${n}" style="width:96px"><path d="M1 2l28-1v28L2 28z" fill="#FFF4DC"/>${({1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]})[n].map(([x,y])=>`<rect x="${5+x*7.6}" y="${5+y*7.6}" width="5" height="5" fill="#292039"/>`).join('')}</svg>`;
+
+/* ---------- opening panels: a tile unfolds into the whole screen ---------- */
+let from=null;
+const fold=(el,at,open,done)=>{const a=el.getBoundingClientRect();if(at&&at.nodeType)at=at.isConnected?at.getBoundingClientRect():null;if(calm||!el.animate||!at)return done&&done();const b=at,c=`inset(${Math.max(0,b.top-a.top)}px ${Math.max(0,a.right-b.right)}px ${Math.max(0,a.bottom-b.bottom)}px ${Math.max(0,b.left-a.left)}px)`;
+ const f=[{clipPath:c},{clipPath:'inset(0)'}];el.animate(open?f:f.reverse(),{duration:open?240:200,easing:open?'cubic-bezier(.2,.8,.3,1)':'ease-in'}).onfinish=()=>done&&done()};
+let dreamFrom=null;
+function openDream(k,at){const path=pathTo(k).filter(d=>!isMenu(d)),box=at&&at.isConnected?at.getBoundingClientRect():null;const n=order.indexOf(path[0]);if(n>=0&&n!==pageNo){pageNo=n;jump()}
+ trail=n>=0?path.slice(1):path;inDream=k;const d=$('#dream');d.style.setProperty('--c',DREAMS[k].cloth);const up=path.slice(0,-1),by=up[up.length-1];
+ d.innerHTML=`<header class="ah"><button class="back" data-do="back" aria-label="Back${by?' to '+DREAMS[by].name:''}">${BACK}</button>${DESK?`<nav class="crumb" aria-label="Way back">${up.map(u=>`<button data-go="dream-${u}" aria-label="${DREAMS[u].name}" title="${DREAMS[u].name}">${gl(PANEL['dream-'+u].icon).replace('<svg','<svg style="width:28px"')}</button>`).join('')}</nav>`:''}<div class="me">${gl(k)}<div><h1>${DREAMS[k].name}</h1>${by?`<div class="st" style="color:inherit">In ${DREAMS[by].name}</div>`:''}</div></div><button class="btn" data-do="keep">Keep in bar</button></header>${quiltEl(k)}`;
+ d.classList.add('open');lay(k);if(trail.length===1)dreamFrom=at;fold(d,box,true);mark();inertAll();paint()}
+function closeDream(anim){if(!inDream)return;if(trail.length>1)anim=false;inDream=null;trail=[];const d=$('#dream'),end=()=>{if(!inDream){d.classList.remove('open');d.innerHTML=''}};if(anim)fold(d,dreamFrom,false,end);else end();mark();inertAll()}
+function inertAll(){mark();const p=route!=='home'&&!DESK;$('#pages').inert=p||!!inDream;$('#top').inert=(p||!!inDream)&&!quilting;$('#dream').inert=p}
+function show(r){
+ const app=$('#app');closePops();
+ if(r!==route&&route==='follow-pip'&&S.take)resume();S.sel=null;
+ const dm=r.startsWith('dream-')&&DREAMS[r.slice(6)]&&r!=='dream-bar'&&!isMenu(r.slice(6))?r.slice(6):null,h=r==='home'||dm?null:view(r);
+ if(!h){const was=route!=='home';route='home';
+  if(was)fold(app,from,false,()=>{if(route==='home')app.classList.remove('open')});
+  if(dm){if(order.includes(dm)){closeDream();toPage(order.indexOf(dm))}else if(inDream!==dm)openDream(dm,was||trail.includes(dm)?null:from)}
+  else closeDream(!was);
+  inertAll();paint();return}
+ if(r===route)return;const wasHome=route==='home';
+ route=r;app.classList.toggle('tall',/^(chat|follow)/.test(r));app.classList.toggle('chat',/^chat/.test(r));app.innerHTML=h;app.classList.add('open');inertAll();
+ if(r==='dice')$('#dd').innerHTML=dice(ctx).map(die).join('');
+ paint();if(wasHome)fold(app,from,true);
+ const bk=$('.back',app);bk&&bk.focus({preventScroll:true,focusVisible:false})}
+function go(r,el){
+ if(DESK&&r.startsWith('chat-')){const t=Q.d[here()].tiles.chat;if(t&&t.w>1&&t.h>1){chatWith=r.slice(5);Object.keys(Q.d).forEach(lay);stick=true;if(route!=='home')back();return paint()}}
+ if(el&&(route==='home'||DESK))from=el;show(r);setHash(r)}
+const back=()=>{if(route==='home'&&!inDream)return here()==='home'?askWake():toPage(order.indexOf('home'));go(route!=='home'?(inDream?'dream-'+inDream:'home'):trail.length>1?'dream-'+trail[trail.length-2]:'home')};
+/* The app keeps one step of history beneath it, so the phone's own back gesture always arrives here first. */
+let own=null;const setHash=h=>{own=h;try{if(location.hash.slice(1)!==h)location.hash=h}catch(e){}};
+const cur=()=>route!=='home'?route:inDream?'dream-'+inDream:'home';
+function sysBack(){if(!$('#wake').hidden)return wakeNow();if(!$('#shade').hidden||!$('#req').hidden||menuK)return closePops();if(quilting)return setQ(false);back()}
+addEventListener('hashchange',()=>{if(location.hash.slice(1)===own)return;sysBack();setHash(cur())});
+
+/* ---------- take over ---------- */
+function take(){S.take=true;S.sel=null;const l=S.doc.find(x=>x.live);paintFollow();
+ const d=$('#fd');d._h=null;d.classList.add('edit');d.innerHTML=S.doc.map((x,i)=>x.k==='h'?`<h3>${esc(x.t)}</h3>`:`<div class="ln ${x.k}"><i>${x.k==='cut'?'−':'+'}</i><span ${x.k==='cut'?'':`contenteditable="true" role="textbox" aria-label="Line ${i+1}" data-e="${i}"`}>${esc(x.t)}</span></div>`).join('');paint()}
+function resume(){let n=0;$$('[data-e]').forEach(e=>{const l=S.doc[e.dataset.e],t=e.textContent.trim();if(l&&t!==l.t){l.t=t;n++;if(l.live){const st=S.steps[0];l.live=false;if(st&&st.ln===l)S.steps.shift()}}});
+ S.doc=S.doc.filter(l=>l.k==='h'||l.t||l.live);S.take=false;S.sl.pip.paused=false;const d=$('#fd');if(d){d.classList.remove('edit');d._h=null}S.hold=35;
+ S.sl.pip.log.push({w:'sys',t:'You took over board.md, then handed it back.'});say('pip',n?`I’ve read the page again and I’m keeping your ${n===1?'change':n+' changes'}.`:'I’ve read the page again. Carrying on.');paint()}
+
+/* ---------- host: corner button, menu, requests, stamp ---------- */
+let stamp=store.get('stamp',null);
+if(!stamp){const c=['#E8B25A','#E9A6B7','#A9BDF2','#81A5A5','#FFF4DC','#B9A5E0'].sort(()=>Math.random()-.5);stamp={a:c[0],b:c[1],c:c[2],m:[0,1,2].map(()=>Math.floor(Math.random()*3))};store.set('stamp',stamp)}
+const stampSvg=()=>{const s=stamp,sh=(x,y,k,c,r)=>`<g transform="translate(${x*10} ${y*10}) rotate(${r} 5 5)">${['<path d="M0 0H10L0 10z"/>','<path d="M5 0L10 5L5 10L0 5z"/>','<path d="M0 0H10A10 10 0 010 10z"/>'][k].replace('/>',` fill="${c}"/>`)}</g>`;return`<svg viewBox="0 0 30 30" role="img" aria-label="Your Signature Stamp"><path d="M0 0h30v30H0z" fill="#5859A6"/>${[[0,0,0],[2,0,90],[2,2,180],[0,2,270]].map(([x,y,r])=>sh(x,y,s.m[0],s.a,r)).join('')}${[[1,0,0],[2,1,90],[1,2,180],[0,1,270]].map(([x,y,r])=>sh(x,y,s.m[1],s.b,r)).join('')}${sh(1,1,s.m[2],s.c,0)}</svg>`};
+let armed=0;
+function openReq(){if(!S.req)return;$('#menu').hidden=true;$('#corner').setAttribute('aria-expanded','false');$('#shade').hidden=true;
+ $('#req').innerHTML=`<header>${face('pip')}<span class="g">Pip needs your OK</span><button class="x" data-do="later" aria-label="Decide later">${X}</button></header><div class="safe"><div class="t"><div><b>Pip wants to commit</b><br>Its changes to <b>board.md</b>, in its own worktree.</div>${stampSvg()}</div><div class="o"><button data-ans="1">Allow once</button><button data-ans="0">Deny</button></div><button class="l" data-do="later">Later</button></div>`;
+ $('#req').hidden=false;armed=Date.now()+700}
+function answer(y){if(Date.now()<armed)return;const p=S.sl.pip;S.req=false;$('#req').hidden=true;p.log.push({w:'sys',t:y?'You allowed this commit once.':'You denied this commit.'});say('pip',y?'Committed. The message board spec is ready for you to read.':'Okay. I’ll leave board.md uncommitted.');act('pip',y?'Commit allowed once':'Commit denied');p.status=S.steps.length?'working':'idle';p.doing=y?'Committed board.md':'Left board.md uncommitted';stick=true;paint()}
+/* ---------- Wake up: the one thing nothing else may break ---------- */
+function askWake(){closePops();$('#wake').innerHTML=`<header>${gl('wake').replace('<svg','<svg style="width:30px"')}<span class="g">Wake Up</span><button class="x" data-do="sleepOn" aria-label="No, stay here">${X}</button></header><div class="safe"><div class="t"><div><b>Stop everything and start clean?</b><p>This stops every Sleeper and Dream, empties the Bed, and puts the default Blanket back.</p><p>Your files and chats stay, and your old layout is kept.${DESK?'':' Going back again also means yes.'}</p></div>${stampSvg()}</div><div class="o"><button data-do="wakeNow">Yes, wake up</button><button data-do="sleepOn">No, stay here</button></div></div>`;
+ $('#wake').hidden=$('#veil').hidden=false;$('#wake [data-do=wakeNow]').focus({focusVisible:false});armed=Date.now()+700}
+function wakeNow(){if(Date.now()<armed)return;const old=Q.old||JSON.stringify(Q);if(S.take)resume();
+ for(const k in S.sl){const s=S.sl[k];s.status='stopped';s.doing='Stopped when you woke up';s.queue=[];s.log=s.log.filter(m=>m.w!=='ask');s.log.push({w:'sys',t:'You woke up, so everything stopped.'})}
+ if(S.req){S.req=false;S.steps.unshift({k:'ask'})}
+ setQ(false);closePops();sleepOn();Q=suggested();Q.old=old;Q.d.home={tiles:{},seams:{}};const h=Q.d.bar.tiles['dream-home'];Q.d.bar={tiles:{'dream-home':{...h,c:1}},seams:{}};go('home');buildHome('home');save();act('you','Woke up')}
+const sleepOn=()=>{$('#wake').hidden=$('#veil').hidden=true};
+function awake(){const a=$('#awake');a.hidden=!Q.old||quilting||!!inDream;if(!a.hidden)set(a,'<h2>You’re awake</h2><p>Everything has stopped. Sleepers wait until you message them.</p><button class="btn m" data-do="putBack">Put my layout back</button><button class="btn" data-do="fresh">Use the suggested layouts</button>')}
+let menuK=null;
+function openMenu(k,at){if(menuK===k)return closePops();closePops();menuK=k;const m=$('#menu'),d=DREAMS[k],[C,W]=dims(k),P0=$('#phone').getBoundingClientRect(),a=at.getBoundingClientRect(),cell=DESK?52:Math.min(56,Math.floor((P0.width-16)/C));
+ m.setAttribute('aria-label',d.name);m.style.cssText=`--cols:${C};--rows:${W};--cell:${cell}px`;
+ m.innerHTML=`${k==='settings'&&S.req?'<button class="row req" data-do="req"><span>Pip needs your OK</span><small style="color:inherit">See request</small></button>':''}<div class="quilt" data-dream="${k}"></div>`;
+ m.hidden=false;lay(k);const w=m.offsetWidth,h=m.offsetHeight,x=Math.max(8,Math.min(P0.width-w-8,a.left-P0.left+a.width/2-w/2)),up=a.top-P0.top>P0.height/2;
+ m.style.left=(k==='settings'?P0.width-w-8:x)+'px';m.style.top=Math.max(8,Math.min(P0.height-h-8,up?a.top-P0.top-h-8:a.bottom-P0.top+8))+'px';
+ $('#shade').hidden=quilting;if(k==='settings')$('#corner').setAttribute('aria-expanded','true');$('#req').hidden=true;mark();paint()}
+function closePops(){menuK=null;$('#perm').hidden=$('#menu').hidden=$('#shade').hidden=$('#req').hidden=true;$('#corner').setAttribute('aria-expanded','false')}
+/* ---------- quilting: the desktop engine on a 4 by 7 page ---------- */
+const HINT='Pull an edge to resize. Drag the middle to move.';
+let said='';const tell=t=>{said=t;const w=$('#why');if(w&&w.textContent!==t)w.textContent=t;mark()};
+function setQ(v,id){quilting=v;pick=v?id||null:null;if(!v||!id)surf=null;if(v)undo=[];$('#phone').classList.toggle('quilting',v);Object.keys(Q.d).forEach(lay);mark();inertAll();tell(HINT);if(menuK)$('#shade').hidden=quilting;if(!v){closePops();save()}}
+const snap=()=>JSON.stringify(Q);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const nameOf=id=>PANEL[id]?PANEL[id].short||PANEL[id].t:'This patch';
+function apply(k,l){Q.d[k]=l;lay(k);paint()}
+function commit(before){if(before!==snap()){undo.push(before);save()}tell(said)}
+/* A panel dropped on a Dream in the bar goes to the largest free space inside it. */
+function send2(id,a,b){const t=Q.d[a].tiles[id],other=Q.d[b].tiles,G=eng(b),[C,W]=dims(b),[mw,mh]=G.smallest(id);let best=null;
+ if(other[id])return DREAMS[b].name+' already has '+nameOf(id)+'.';
+ if(PANEL[id].dream&&holds(PANEL[id].dream,b))return'A Dream can’t go inside itself.';
+ for(let w=Math.min(C,t.w);w>=mw;w--)for(let h=Math.min(W,t.h);h>=mh;h--)for(let y=1;y+h<=W+1;y++)for(let x=1;x+w<=C+1;x++){const R={c:x,r:y,w,h};if((!best||w*h>best.w*best.h)&&!G.blocked(Q.d[b].seams,R)&&!Object.values(other).some(o=>!o.pattern&&E.overlaps(o,R)))best=R}
+ let keep;if(best){keep={...other};Object.keys(keep).forEach(k=>keep[k].pattern&&E.overlaps(keep[k],best)&&delete keep[k]);keep[id]={...t,...best}}
+ else{ /* no free square: share the widest tile that can give one up */
+  const big=Object.values(other).sort((p,q)=>q.w*q.h-p.w*p.h).find(o=>o.w>=mw*2||o.h>=mh*2);const n=big&&G.settle(Q.d[b],id,big.w>=mw*2?{c:big.c+big.w-mw,r:big.r,w:mw,h:Math.max(mh,big.h)}:{c:big.c,r:big.r+big.h-mh,w:Math.max(mw,big.w),h:mh});
+  if(!n)return`There is no room in ${DREAMS[b].name}. Make a tile there smaller first.`;keep=n.tiles;if(t.perm)keep[id].perm=t.perm}
+ const rest={...Q.d[a].tiles};delete rest[id];Q.d[a]={tiles:rest,seams:Q.d[a].seams};Q.d[b]={tiles:keep,seams:Q.d[b].seams}}
+/* Keep a Dream in the bar: its tile leaves the quilt and its layout becomes a page. */
+function keepDream(k){const id='dream-'+k,t=Q.d.bar.tiles,[C]=dims('bar'),G=eng('bar'),free=c=>c<=C&&!Object.values(t).some(o=>!o.pattern&&E.overlaps(o,{c,r:1,w:1,h:1}));let c=1;while(c<=C&&!free(c))c++;
+ let w=1;if(c>C){const big=Object.values(t).sort((a,b)=>b.w-a.w||b.c-a.c)[0];if(big.w<2)return false;c=big.c+big.w-1}else while(w<(DESK?4:2)&&free(c+w))w++;
+ const n=G.settle(Q.d.bar,id,{c,r:1,w,h:1});if(!n)return false;takeOut(id);Q.d.bar=n;closeDream();buildHome(k);save();return true}
+const takeOut=id=>{for(const d in Q.d)if(d!=='bar'&&Q.d[d].tiles[id]){const t={...Q.d[d].tiles};delete t[id];Q.d[d]={tiles:t,seams:Q.d[d].seams}}};
+/* ---------- permissions: panel default, then each Dream from the outside in, then the tile itself ---------- */
+const WORD={allow:'Allowed',ask:'Ask',off:'Disabled'},WHAT={see:'See what’s here',edit:'Make changes',net:'Use the network',go:'Move you to another Bed',quilt:'Rearrange your Bed',set:'Change your settings'};
+const tools=id=>id==='dream-sewing'?['quilt']:id&&PANEL[id].set?['set']:!id||PANEL[id].dream?['see','edit','net','go']:PANEL[id].nav?['go']:id==='web'?['see','edit','net']:['see','edit'];
+const base=(id,t)=>t==='see'||id==='dice'?'allow':'ask';
+const up=k=>k==='bar'?['bar']:['bar',...pathTo(k)];
+function chain(id,k,t){ /* every level that has an answer, outermost first; the last one decides */
+ const p=PANEL[id],isD=p&&p.dream,out=isD||!id?[]:[['Scene',base(id,t)]];
+ for(const d of up(k))if((Q.p[d]||{})[t]&&!(!id&&d===k))out.push([DREAMS[d].name,Q.p[d][t]]);
+ const own=isD?(Q.p[p.dream]||{})[t]:id?(Q.d[k].tiles[id].perm||{})[t]:(Q.p[k]||{})[t];
+ if(own)out.push([isD||!id?'This Dream':'This tile',own]);return{out,own}}
+function perms(){if(pick==='wake')return tell('Only you can use Wake Up. Nothing can change that.');closePops();const k=surf||here(),id=pick&&PANEL[pick]?pick:null,p=PANEL[id||'dream-'+k],isD=!id||p.dream;
+ const el=$('#perm');el.style.setProperty('--c',p.bg);
+ el.innerHTML=`<header>${p.icon?gl(p.icon):''}<span class="g">${p.t}</span><button class="x" data-do="close" aria-label="Close">${X}</button></header><p>${isD?'What Sleepers may do with this Dream. Dreams inside it can answer for themselves, and the innermost answer wins.':`For this tile in ${up(k).map(d=>DREAMS[d].name).reverse().join(', in ')}. The innermost answer wins.`}</p>`+tools(id).map(t=>{const{out,own}=chain(id,k,t);return`<div class="pr"><b>${WHAT[t]}</b><div class="chain">${out.length?out.map(([n,v])=>`<span>${n}: ${WORD[v]}</span>`).join(''):'<span>Each Scene decides</span>'}</div><div class="seg" role="group" aria-label="${WHAT[t]}">${[['','Inherit'],['allow','Allowed'],['ask','Ask'],['off','Disabled']].map(([v,n])=>`<button data-perm="${t}" data-v="${v}" aria-pressed="${(own||'')===v}">${n}</button>`).join('')}</div></div>`}).join('')+'<p>Roles set defaults. Each Sleeper’s own permissions decide what it can do in each Scene.</p>';
+ el.hidden=$('#shade').hidden=false}
+function setPerm(t,v){const k=surf||here(),id=pick&&PANEL[pick]?pick:null,before=snap(),d=id?PANEL[id].dream:k;
+ if(d){const o={...Q.p[d]};v?o[t]=v:delete o[t];Q.p={...Q.p,[d]:o}}
+ else{const tile=Q.d[k].tiles[id],o={...tile.perm};v?o[t]=v:delete o[t];Q.d[k]={...Q.d[k],tiles:{...Q.d[k].tiles,[id]:{...tile,perm:o}}}}
+ commit(before);perms()}
+let drag=null;
+function edgeAt(el,x,y,inn,out){const b=el.getBoundingClientRect();if(x<b.left-out||x>b.right+out||y<b.top-out||y>b.bottom+out)return null;
+ const ix=Math.min(inn,b.width*.28),iy=Math.min(inn,b.height*.28);
+ return(y<b.top+iy?'t':y>b.bottom-iy?'b':'')+(x<b.left+ix?'l':x>b.right-ix?'r':'')}
+const grid=k=>{const b=qel(k).getBoundingClientRect(),[C,W]=dims(k);return{b,C,W,cw:b.width/C,ch:b.height/W}};
+const square=(g,e)=>({c:Math.max(1,Math.min(g.C,1+Math.floor((e.clientX-g.b.left)/g.cw))),r:Math.max(1,Math.min(g.W,1+Math.floor((e.clientY-g.b.top)/g.ch)))});
+const undrop=()=>{$$('#nav .drop').forEach(n=>n.classList.remove('drop'));$$('.spot').forEach(n=>n.remove());$('#corner').classList.remove('drop');$('#ghost').hidden=true};
+/* Which quilt is under the finger: the daisy, an open menu, the bar, or the page. */
+const inside=(el,e)=>{const b=el.getBoundingClientRect();return e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom};
+const under=e=>inside($('#corner'),e)?'daisy':menuK&&inside($('#menu'),e)?menuK:e.clientY>$('#nav').getBoundingClientRect().top?'bar':here();
+function dragStart(e,q){
+ const k=q.dataset.dream,bar=k==='bar',was=surf||here(),sel=pick&&was===k&&[...q.children].find(x=>x.dataset.id===pick);let el=sel,edge=sel?edgeAt(sel,e.clientX,e.clientY,DESK?14:26,DESK?6:14):null;
+ if(!edge){el=e.target.closest('.tile');if(!el){if(k==='sewing')return;pick=null;surf=k;lay(was);lay(k);return tell(`${DREAMS[k].name} is selected. The lock sets its permissions.`)}edge=edgeAt(el,e.clientX,e.clientY,DESK?13:el===sel?26:16,0)}
+ if(bar&&edge)edge=edge.replace(/[tb]/,'');
+ const id=el.dataset.id;if(k!=='sewing'){pick=id;surf=k;if(was!==k)lay(was);lay(k)}
+ drag={id,k,edge,x:e.clientX,y:e.clientY,start:Q.d[k],before:snap(),g:grid(k),to:null,cross:null};
+ $('#phone').setPointerCapture(e.pointerId);if(k!=='sewing')tell(edge?HINT:bar?'Slide to rearrange, or lift onto the Bed.':'Drop on a tile to swap, or in the bar below.')}
+function dragMove(e){const d=drag;undrop();d.to=d.cross=null;
+ if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;d.on=true;
+ const G=eng(d.k),dc=Math.round((e.clientX-d.x)/d.g.cw),dr=Math.round((e.clientY-d.y)/d.g.ch),p=PANEL[d.id],un=under(e);let next;
+ if(d.edge)next=G.pull(d.start,d.id,d.edge,dc,d.k==='bar'?0:dr);
+ else if(un!==d.k&&!(d.k==='sewing'&&inside($('#sew'),e))){ /* the tile has left its own surface */
+  if(!same(Q.d[d.k],d.start))apply(d.k,d.start);
+  if(p&&p.tool)return tell(`${nameOf(d.id)} always stays in ${p.tool?'Lucid Mode':'Settings'}.`);
+  const low=un==='bar';
+  if(!p)return tell('Patterns stay on their own page.');
+  const a=$('#phone').getBoundingClientRect(),gh=$('#ghost');gh.className='tile app '+(p.dream?'dream':'');gh.style.background=p.bg;gh.innerHTML=(p.face?face(p.face):gl(p.icon||'board'))+`<span class="g">${p.short||p.t}</span>`;gh.style.left=e.clientX-a.left+'px';gh.style.top=e.clientY-a.top+'px';gh.hidden=false;
+  if(un==='daisy'){if(d.id==='dream-home')return tell('Home stays in the bar.');d.to='settings';$('#corner').classList.add('drop');return tell(`Let go to move ${nameOf(d.id)} into Settings.`)}
+  const k=un,g=grid(k),at=square(g,e);
+  if(low){const n=$$('#nav .tile').find(n=>{const b=n.getBoundingClientRect();const m=b.width*.24;return e.clientX>b.left+m&&e.clientX<b.right-m}),q=n&&PANEL[n.dataset.id];
+   if(q&&q.dream&&q.dream!=='sewing'){if(q.dream===d.k)return tell(`${nameOf(d.id)} is already in ${q.t}.`);d.to=q.dream;n.classList.add('drop');return tell(`Let go to move ${nameOf(d.id)} into ${q.t}.`)}}
+  if(d.id==='dream-home')return tell('Home stays in the bar.');
+  const[mw,mh]=eng(k).smallest(d.id);if(mh>dims(k)[1])return tell(`${nameOf(d.id)} needs more room than the bar has.`);
+  if(p.dream&&k!=='bar'&&holds(p.dream,k))return tell('A Dream can’t go inside itself. Open another Bed first.');
+  if(Q.d[k].tiles[d.id])return tell(`${k==='bar'?'The bar':DREAMS[k].name} already has ${nameOf(d.id)}.`);
+  const old=d.start.tiles[d.id],page=!isMenu(k)&&k!=='bar',sw=Math.max(mw,page?2:1),sh=Math.max(mh,page?2:1);at.c=Math.min(at.c,dims(k)[0]-sw+1);at.r=Math.min(at.r,dims(k)[1]-sh+1);let n=eng(k).settle(Q.d[k],d.id,{...at,w:sw,h:sh});
+  if(!n&&k==='bar')for(const c of Array.from({length:dims(k)[0]},(_,i)=>i+1).sort((a,b)=>Math.abs(a-at.c)-Math.abs(b-at.c)))if(n=eng(k).settle(Q.d[k],d.id,{c,r:1,w:1,h:1})){at.c=c;break}
+  if(!n)return tell(k==='bar'?'The bar is full. Lift something out first.':'There is no room here. Make a tile smaller first.');
+  if(old.perm)n.tiles[d.id].perm=old.perm;
+  d.cross={k,n};const m=document.createElement('div');m.className='spot';m.style.gridArea=`${at.r}/${at.c}/span ${sh}/span ${sw}`;qel(k).append(m);
+  return tell(k==='bar'?`Let go to keep ${nameOf(d.id)} in the bar.`:`Let go to leave ${nameOf(d.id)} ${isMenu(k)?'in '+DREAMS[k].name:'here as a tile'}.`)}
+ else next=G.move(d.start,d.id,dc,d.k==='bar'?0:dr,square(d.g,e));
+ if(!next)return tell('That doesn’t fit. The tiles around it can’t get any smaller.');
+ const a=next.tiles[d.id],[mw,mh]=G.smallest(d.id),o=d.start.tiles[d.id];
+ tell(d.edge&&((mw>1&&a.w===mw&&o.w+(d.edge.includes('l')?-dc:d.edge.includes('r')?dc:0)<mw)||(mh>1&&a.h===mh&&o.h+(d.edge.includes('t')?-dr:d.edge.includes('b')?dr:0)<mh))?`${nameOf(d.id)} can’t get any smaller.`:p&&p.body&&!isMenu(d.k)&&d.k!=='bar'&&(a.w<4||a.h<3)?`${nameOf(d.id)} is an app tile at this size.`:HINT);
+ if(!same(Q.d[d.k],next)){apply(d.k,next);if(d.k==='bar')mark()}}
+function dragEnd(){const d=drag;drag=null;undrop();const k0=here();
+ if(!d.on){const p=PANEL[d.id],el=qel(d.k).querySelector(`[data-id="${d.id}"]`);if(!p)return;if(p.tool)return p.act&&ACT[p.act]();if(p.menu&&p.dream!=='sewing')return openMenu(p.dream,el);if(d.k==='bar'&&p.dream&&!p.menu){closeDream();toPage(order.indexOf(p.dream))}return}
+ if(d.cross){const rest={...Q.d[d.k].tiles};delete rest[d.id];Q.d[d.k]={tiles:rest,seams:Q.d[d.k].seams};Q.d[d.cross.k]=d.cross.n;surf=d.cross.k;
+  const dr=!PANEL[d.id].menu&&PANEL[d.id].dream;buildHome(d.cross.k==='bar'&&dr&&!inDream?dr:undefined);if(inDream)lay(inDream);if(menuK)lay(menuK);tell(d.cross.k==='bar'?`${nameOf(d.id)} is in the bar now.`:`${nameOf(d.id)} is a tile here now.`);return commit(d.before)}
+ if(d.to){const no=send2(d.id,d.k,d.to);if(no)tell(no);else{surf=null;if(d.k==='bar')buildHome();lay(d.k);lay(d.to);paint();tell(`${nameOf(d.id)} moved into ${DREAMS[d.to].name}.`);commit(d.before);if(order.includes(d.to)){closeDream();toPage(order.indexOf(d.to))}return}}
+ if(d.k==='bar'&&!same(order,inBar())){buildHome(order[pageNo]);if(inDream)lay(inDream)}
+ commit(d.before)}
+let lifted=false;
+let hold=null,held=false;
+function cancelHold(){clearTimeout(hold);$$('.held').forEach(e=>e.classList.remove('held'))}
+let wakeT=null,wakeHeld=false;const wakeHold=()=>{clearTimeout(wakeT);wakeHeld=false;$('#corner').classList.add('holding');wakeT=setTimeout(()=>{wakeHeld=true;wakeOff();askWake()},1400)},wakeOff=()=>{clearTimeout(wakeT);wakeT=null;$('#corner').classList.remove('holding')};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!wakeT&&!e.repeat)wakeHold()});addEventListener('keyup',e=>{if(e.key==='Escape')wakeOff()});
+const ph=$('#phone');
+ph.addEventListener('pointerdown',e=>{held=lifted=false;if(e.button||drag)return;const inQ=e.target.closest('.quilt');
+ if(quilting){if(inQ)dragStart(e,inQ);return}
+ const t=inQ&&e.target.closest('.tile');if(!t||e.target.closest('textarea,.chatbox'))return;const x=e.clientX,y=e.clientY;t&&t.classList.add('held');
+ hold=setTimeout(()=>{held=true;cancelHold();if(route!=='home')return;surf=inQ.dataset.dream;setQ(true,t.dataset.id)},500);
+ const mv=m=>{if(Math.hypot(m.clientX-x,m.clientY-y)>10)cancelHold()};addEventListener('pointermove',mv);addEventListener('pointerup',()=>{cancelHold();removeEventListener('pointermove',mv)},{once:true})});
+ph.addEventListener('pointermove',e=>{if(drag)dragMove(e)});
+ph.addEventListener('pointerup',()=>{if(drag)dragEnd()});
+ph.addEventListener('pointercancel',()=>{cancelHold();if(drag){apply(drag.k,drag.start);drag=null;undrop()}});
+ph.addEventListener('contextmenu',e=>{const t=e.target.closest('.quilt .tile');if(t){e.preventDefault();cancelHold();if(!quilting&&route==='home'){held=true;surf=t.parentNode.dataset.dream;setQ(true,t.dataset.id)}}});
+
+/* ---------- input ---------- */
+let lastTap=[0,0,0];
+document.addEventListener('click',e=>{
+ const T=s=>e.target.closest(s);let b;
+ if((held&&T('.quilt'))||lifted){held=lifted=false;return}
+ if(quilting&&T('.quilt'))return;
+ if(T('#corner')){return openMenu('settings',$('#corner'))}
+ if(T('#shade'))return closePops();
+ if(b=T('[data-perm]')){const t=b.dataset.perm,v=b.dataset.v;setPerm(t,v);$(`#perm [data-perm=${t}][data-v="${v}"]`).focus();return}
+ if(b=T('[data-ans]'))return answer(+b.dataset.ans);
+ tapDoc(e);
+});
+const tone=v=>{light(v);store.set('light',v);mark();paint()};
+/* What a tile does when tapped, wherever it is sewn. */
+const ACT={cut(){const k=surf||here(),t=pick&&Q.d[k]&&Q.d[k].tiles[pick];if(!t)return tell('Tap a tile, then the scissors.');
+  if(pick==='dream-home')return tell('Home stays in the bar.');if(pick==='files')return tell('Files can’t be cut out. The workspace needs it.');
+  const b=snap(),n=nameOf(pick),rest={...Q.d[k].tiles};delete rest[pick];pick=null;Q.d[k]={tiles:rest,seams:Q.d[k].seams};if(k==='bar'){buildHome();if(inDream)lay(inDream)}else lay(k);paint();tell(n+' is cut out. Undo brings it back.');commit(b)},
+ wake:()=>askWake(),back:()=>back(),perm:()=>perms(),night:()=>tone('night'),full:()=>tone('full'),
+ quilt(){closePops();if(route!=='home')back();setQ(true)},doneq(){setQ(false)},
+ undo(){const u=undo.pop();if(u){const k=here();Q=JSON.parse(u);if(inDream&&inBar().includes(inDream))closeDream();buildHome(k);if(inDream)lay(inDream);if(menuK)lay(menuK);save();tell('Undone.')}},
+ reset(){Q=suggested();closePops();setQ(false);go('home');buildHome('home')},
+ again(){S=fresh();closePops();setQ(false);go('home');buildHome();toPage(order.indexOf('home'))}};
+function useTile(b){const id=b.dataset.id,p=PANEL[id],m=b.closest('#menu');if(!p||id==='sleepers')return;if(!p.act&&!p.dream){ctx=b.closest('.quilt').dataset.dream;if(DESK&&route===id)route='home'}
+ if(p.act){ACT[p.act]();if(m&&!p.stay)closePops();return}
+ if(p.dream==='sewing')return ACT.quilt();if(p.menu)return openMenu(p.dream,b);if(m)closePops();
+ if(p.dream&&order.includes(p.dream)){from=dreamFrom=null;if(route!=='home'||inDream)go('home');return toPage(order.indexOf(p.dream))}
+ go(id==='chat'?'chat-'+chatWith:p.go||id,b)}
+function tapDoc(e){
+ const T=s=>e.target.closest(s),box=T('.chatbox'),w=box?chatWith:route.split('-')[1];let b;
+ if(route==='follow-pip'&&!S.take&&T('.page-doc')){const n=Date.now(),dbl=n-lastTap[0]<450&&Math.hypot(e.clientX-lastTap[1],e.clientY-lastTap[2])<14&&e.detail>0;lastTap=[n,e.clientX,e.clientY];if(dbl)return take();b=T('[data-ln]');S.sel=b&&+b.dataset.ln!==S.sel?+b.dataset.ln:b?S.sel:null;return paint()}
+ if(b=T('[data-go]')){if(T('#menu'))closePops();const f=b.dataset.focus;if(from&&route!=='home'){}go(b.dataset.go,b);if(f)0;return}
+ if(b=T('[data-send]'))return send(box?chatWith:$('#app #msg').dataset.w1,b.dataset.send,rootOf(b));
+ if(b=T('[data-chip]')){deliver('pip',{t:b.dataset.chip},'Steered');stick=true;return paint()}
+ if(b=T('[data-now]')){const q=S.sl[w].queue.splice(+b.dataset.now,1)[0];deliver(w,q,'Steered');stick=true;return paint()}
+ if(b=T('[data-drop]')){S.sl[w].queue.splice(+b.dataset.drop,1);return paint()}
+ if(b=T('[data-check]')){const i=+b.dataset.check;S.checks[i]=!S.checks[i];b.setAttribute('aria-checked',S.checks[i]);return}
+ if(b=T('[data-do]'))return({back,req:openReq,later:()=>$('#req').hidden=true,close:closePops,take,resume,
+  stop(){const s=S.sl[w];s.status='stopped';s.doing='Waiting for instructions';s.log.push({w:'sys',t:`You interrupted ${s.name}.`});say(w,'Stopped. What should I do instead?');act(w,'Stopped by you');stick=true;paint()},
+  sleepOn,wakeNow,putBack(){Q=JSON.parse(Q.old);delete Q.old;save();buildHome('home')},fresh(){Q=suggested();save();buildHome('home')},
+  keep(){const k=inDream;if(keepDream(k))go('home');else b.textContent='The bar is full'},roll(){S.dice[ctx]=[d6(),d6()];$('#dd').innerHTML=S.dice[ctx].map(die).join('');paint()}})[b.dataset.do]();
+ if((b=T('.quilt .tile'))&&!box&&!(DESK&&b.dataset.id==='draft'&&$('.scroll',b)))return useTile(b);
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.repeat){if(!$('#wake').hidden)sleepOn();else if(!$('#shade').hidden||!$('#req').hidden)closePops();else if(quilting)setQ(false);else if(route!=='home'||inDream)back()}
+ if(quilting&&/^Arrow/.test(e.key)){const t=e.target.closest('.tile');if(t){pick=t.dataset.id;surf=t.parentNode.dataset.dream}if(!pick||!Q.d[surf||here()].tiles[pick])return;e.preventDefault();const[dc,dr]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],b=snap(),n=e.shiftKey?eng(surf||here()).pull(Q.d[surf||here()],pick,dc?'r':'b',dc,dr):eng(surf||here()).move(Q.d[surf||here()],pick,dc,dr);if(n){apply(surf||here(),n);tell(HINT);commit(b)}else tell('That doesn’t fit. The tiles around it can’t get any smaller.')}
+ if(!quilting&&(e.key==='Enter'||e.key===' ')&&e.target.matches('.tile[role=button]')){e.preventDefault();e.target.click()}
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.id==='msg'){e.preventDefault();send(e.target.dataset.w1,'steer',rootOf(e.target))}
+});
+document.addEventListener('input',e=>{if(e.target.id==='msg')grow(e.target);if(e.target.id==='note'){notes[ctx]=e.target.value;store.set('notes',notes);if(DESK)paint()}});
+
+S=fresh();fit();buildHome();
+{const h=location.hash.slice(1);if(h&&h!=='home'&&h!=='start')show(h);own=h;let set=false;const floor=()=>{if(set)return;set=true;try{history.replaceState(null,'','#start')}catch(e){}setHash(cur())};addEventListener('pointerdown',floor,true);addEventListener('keydown',floor,true)}
+setInterval(tick,60);
+</script>
+</body>
+</html>
